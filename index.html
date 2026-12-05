@@ -81,7 +81,9 @@ button { font: inherit; cursor: pointer; }
 #startBtn:disabled { background: #ccc; cursor: default; }
 
 /* ===== 맵 ===== */
+#board { position: relative; } /* 고양이 정보 카드를 맵 위에 띄우는 기준 */
 #game {
+  display: block;
   width: 100%;
   height: auto;
   border: 4px solid #8b5e3c;
@@ -92,7 +94,6 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ===== 아래 줄: 고양이 상점 ===== */
-#bottom { min-height: 76px; }
 #shop {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -128,38 +129,43 @@ button { font: inherit; cursor: pointer; }
 .shop-item.selected { border-color: #f5a623; background: #fff1d6; }
 .shop-item.poor { opacity: 0.5; }
 
-/* ===== 아래 줄: 선택한 고양이 정보 (상점 자리에 대신 뜸) ===== */
+/* ===== 선택한 고양이 정보: 맵 위, 그 고양이 바로 옆에 뜨는 작은 카드 ===== */
 #catInfo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 72px;
-  padding: 6px 10px;
+  position: absolute;
+  z-index: 5;
+  width: 250px;
+  padding: 8px 10px 10px;
   border: 2px solid #ffc93c;
-  border-radius: 8px;
-  background: #fffbea;
+  border-radius: 12px;
+  background: rgba(255, 251, 234, 0.97);
+  box-shadow: 0 4px 14px rgba(90, 60, 20, 0.25);
 }
-#catInfo.hidden, #shop.hidden { display: none; }
-#infoIcon { width: 56px; height: 56px; flex-shrink: 0; }
-.info-main { flex: 1; min-width: 0; }
-.cat-title { font-size: 16px; margin-bottom: 4px; }
+#catInfo.hidden { display: none; }
+.cat-title { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 #infoLevel { color: #e08a00; font-weight: bold; }
-#infoStats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+#closeInfoBtn {
+  width: 36px; height: 36px;
+  margin: -6px -6px 0 auto;
+  border: none;
+  background: transparent;
+  color: #8a7a68;
+  font-size: 18px;
+}
+#infoStats { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 2px 0 8px; font-size: 12px; }
 #infoStats .next { color: #2e9d4f; font-weight: bold; }
 #infoStats .note { color: #c48a00; }
-
-#upgradeBtn, #moveBtn, #closeInfoBtn {
-  height: 52px;
+.info-buttons { display: flex; gap: 6px; }
+#upgradeBtn, #moveBtn {
+  height: 44px;
   border: none;
   border-radius: 8px;
   font-weight: bold;
   white-space: nowrap;
 }
-#upgradeBtn { padding: 0 16px; background: #4caf50; color: #fff; font-size: 15px; }
+#upgradeBtn { flex: 1; background: #4caf50; color: #fff; font-size: 14px; }
 #upgradeBtn .ico { width: 20px; height: 20px; }
 #upgradeBtn:disabled { background: #ccc; cursor: default; }
-#moveBtn { padding: 0 14px; background: #e6d3b8; color: #4a3b2c; font-size: 14px; }
-#closeInfoBtn { width: 44px; background: transparent; color: #8a7a68; font-size: 20px; }
+#moveBtn { padding: 0 12px; background: #e6d3b8; color: #4a3b2c; font-size: 13px; }
 
 /* ===== 팝업 (도움말, 승리/패배) ===== */
 .overlay {
@@ -208,7 +214,6 @@ kbd {
   .stats { gap: 8px; }
   .stat { font-size: 14px; }
   #shop { grid-template-columns: repeat(5, 150px); overflow-x: auto; }
-  #catInfo { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -227,22 +232,24 @@ kbd {
       </div>
     </header>
 
-    <canvas id="game" width="800" height="480"></canvas>
-
-    <!-- 맵 아래 한 줄: 평소엔 고양이 상점, 놓인 고양이를 누르면 그 고양이 정보 -->
-    <div id="bottom">
-      <div id="shop"></div>
+    <!-- 맵. 놓인 고양이를 누르면 그 고양이 옆에 작은 정보 카드가 뜸 -->
+    <div id="board">
+      <canvas id="game" width="800" height="480"></canvas>
       <div id="catInfo" class="hidden">
-        <canvas id="infoIcon" width="112" height="112"></canvas>
-        <div class="info-main">
-          <div class="cat-title"><b id="infoName"></b> <span id="infoLevel"></span></div>
-          <div id="infoStats"></div>
+        <div class="cat-title">
+          <b id="infoName"></b> <span id="infoLevel"></span>
+          <button id="closeInfoBtn" aria-label="닫기">✕</button>
         </div>
-        <button id="upgradeBtn"></button>
-        <button id="moveBtn"></button>
-        <button id="closeInfoBtn" aria-label="닫기">✕</button>
+        <div id="infoStats"></div>
+        <div class="info-buttons">
+          <button id="upgradeBtn"></button>
+          <button id="moveBtn"></button>
+        </div>
       </div>
     </div>
+
+    <!-- 맵 아래 한 줄: 고양이 상점 (항상 보임) -->
+    <div id="shop"></div>
   </div>
 
   <div id="helpOverlay" class="overlay hidden">
@@ -1485,8 +1492,7 @@ const infoLevelEl = document.getElementById("infoLevel");
 const infoStatsEl = document.getElementById("infoStats");
 const upgradeBtn = document.getElementById("upgradeBtn");
 const moveBtn = document.getElementById("moveBtn");
-const infoIcon = document.getElementById("infoIcon");
-let infoIconKey = "";
+let infoPos = ""; // 카드 위치가 바뀔 때만 style을 고치려고 기억해 둠
 
 // [이름, 값을 구하는 함수] 목록. 강화 전·후 값을 나란히 보여줌
 function statRows(t) {
@@ -1511,23 +1517,14 @@ function statRows(t) {
   return rows;
 }
 
-// 맵 아래 줄: 고양이를 선택하면 상점 대신 그 고양이 정보를 보여줌
+// 고양이를 선택하면 맵 위, 그 고양이 바로 옆에 작은 정보 카드를 띄움 (아래 상점은 그대로 보임)
 function updateCatInfo() {
   const t = state.inspect;
   catInfoEl.classList.toggle("hidden", !t);
-  shopEl.classList.toggle("hidden", !!t);
   if (!t) return;
   const maxed = t.level >= MAX_LEVEL;
   setText(infoNameEl, t.type.name);
   setText(infoLevelEl, `Lv.${t.level}${maxed ? " (최대)" : ""}`);
-
-  const key = t.type.name + t.level;
-  if (key !== infoIconKey) {
-    const g = infoIcon.getContext("2d");
-    g.clearRect(0, 0, infoIcon.width, infoIcon.height);
-    drawCat(g, 56, 54, 84, t.type.look, { ...idlePose(t.type), level: t.level });
-    infoIconKey = key;
-  }
 
   const next = { type: t.type, level: t.level + 1 };
   let html = statRows(t).map(([label, f]) => {
@@ -1549,6 +1546,26 @@ function updateCatInfo() {
     upgradeBtn.disabled = state.over || poor;
   }
   setText(moveBtn, state.moving === t ? "빈 칸을 누르세요" : "↔ 옮기기");
+  placeCatInfo(t);
+}
+
+// 고양이가 맵 아래쪽 절반에 있으면 카드를 위에, 위쪽 절반이면 아래에. 맵 밖으로 나가지 않게 맞춤
+function placeCatInfo(t) {
+  const k = canvas.clientWidth / canvas.width;
+  const boardW = canvas.offsetWidth, boardH = canvas.offsetHeight;
+  const w = catInfoEl.offsetWidth, h = catInfoEl.offsetHeight;
+  const cx = canvas.clientLeft + t.x * k;
+  const cy = canvas.clientTop + t.y * k;
+  const gap = (TILE / 2 + 6) * k;
+  let top = t.y > canvas.height / 2 ? cy - gap - h : cy + gap;
+  top = Math.max(4, Math.min(boardH - h - 4, top));
+  const left = Math.max(4, Math.min(boardW - w - 4, cx - w / 2));
+  const pos = `${Math.round(left)},${Math.round(top)}`;
+  if (pos !== infoPos) {
+    catInfoEl.style.left = `${Math.round(left)}px`;
+    catInfoEl.style.top = `${Math.round(top)}px`;
+    infoPos = pos;
+  }
 }
 
 upgradeBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect); });
