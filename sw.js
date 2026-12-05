@@ -1,6 +1,6 @@
 // 오프라인 실행용 서비스 워커
 // 인터넷이 되면 항상 새 버전을 받아 저장해 두고, 안 되면(비행기 안 등) 저장해 둔 것으로 실행
-const CACHE = "nyang-e7b830c619"; // build.py가 빌드마다 바꿔 넣음 → 새 버전이 나오면 예전 저장본을 지움
+const CACHE = "nyang-41d37f8aad"; // build.py가 빌드마다 바꿔 넣음 → 새 버전이 나오면 예전 저장본을 지움
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (ev) => {

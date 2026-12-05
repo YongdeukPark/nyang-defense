@@ -479,7 +479,7 @@ kbd {
         <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
         <li>🛡️ 방패 쥐는 털뭉치·발톱에 덜 아파요. 삼색냥 폭발·뚱냥 파동·레이저는 그대로예요.</li>
         <li>🪳💥 분열 바퀴는 잡으면 작은 바퀴벌레 둘로 나뉘어요. 👻 숨는 쥐는 숨은 동안 검은냥만 볼 수 있어요.</li>
-        <li>❄️ 얼음냥은 적을 얼리고, 🔴 레이저냥은 적을 뒤로 끌어당겨요. 🎀 지지는 한 번에 두 마리를 공격해요.</li>
+        <li>❄️ 얼음냥은 적을 얼리고, 🔴 레이저냥은 적을 뒤로 끌어당겨요. 🐾 지지는 한 번에 두 마리를 공격해요.</li>
         <li>어려움 5를 깨면 ♾️ 무한 모드가 열려요. 몇 웨이브까지 버틸 수 있을까요?</li>
         <li>⏸ 일시정지 중에도 고양이를 놓고 강화할 수 있어요. 1× 버튼을 누르면 2배속이 돼요.</li>
         <li>스테이지를 깨면 남은 참치캔에 따라 별을 받아요. ⭐⭐⭐ 8개 이상, ⭐⭐ 4개 이상, ⭐ 그 밖.</li>
@@ -893,15 +893,20 @@ const TOWER_TYPES = {
       headPatches: [{ x: 0, y: -2, rx: 9, ry: 7, color: "#7a5640" }],
     },
   },
-  // 지지: 실제로 키우는 턱시도 고양이. 까만 몸에 하얀 가슴·입가, 이마의 하얀 줄, 빨간 나비넥타이
+  // 지지: 실제로 키우는 턱시도 고양이 (사진 보고 그림)
+  // 하얀 몸에 까만 등·꼬리·귀, 머리 위는 까맣고 눈 사이로 하얀 ㅅ자 무늬, 연두빛 노란 눈, 분홍 코에 까만 점 두 개
   jiji: {
     name: "지지", desc: "양발 냥펀치: 한 번에 2마리 공격",
     role: "attack", motion: "punch", shot: "dart", antiAir: true, multi: 2,
     cost: 90, range: 120, damage: 12, cooldown: 0.8, projSpeed: 600, projColor: "#e5484d",
     look: {
-      body: "#2e2c36", line: "#141318", belly: "#ffffff", ear: "#ff9fb0", eye: "#b8e05a", pupil: "#141318",
-      lid: "#b8e05a", mouth: "#ffd6de", bowtie: "#e5484d",
-      headPatches: [{ x: 1, y: 3.5, rx: 7.5, ry: 5, color: "#ffffff" }, { x: 1, y: -9, rx: 1.6, ry: 5, color: "#ffffff" }],
+      body: "#fbfaf6", line: "#3a3640", belly: "#ffffff", ear: "#f4b6c2", eye: "#cdd46a", pupil: "#1c1b20",
+      mouth: "#9a8f98", earColor: "#26242b", tail: "#26242b", noseSpots: "#26242b",
+      headPatches: [
+        { x: 1, y: -11, rx: 18, ry: 9, color: "#26242b" },       // 까만 머리 위 (눈 둘레까지)
+        { pts: [[0.7, -14], [1.3, -14], [4.6, -4.5], [5, 0], [-3, 0], [-2.6, -4.5]], color: "#fbfaf6" }, // 하얀 ㅅ자
+      ],
+      bodyPatches: [{ x: -11, y: 6, rx: 4, ry: 6, color: "#26242b" }], // 등 쪽만 까맣고 가슴·앞발은 하양
     },
   },
 };
@@ -2466,7 +2471,7 @@ function drawCat(g, x, y, size, look, pose = {}) {
   // 꼬리 (등 뒤): 테두리색 굵은 선 위에 몸 색 선을 겹쳐 그림
   g.beginPath(); g.moveTo(-bw + 3, 11); g.quadraticCurveTo(-bw - 9, 10, -bw - 6, -1 + tailWag);
   g.lineWidth = 5.5; g.strokeStyle = lineColor; g.stroke();
-  g.lineWidth = 3.2; g.strokeStyle = look.body; g.stroke();
+  g.lineWidth = 3.2; g.strokeStyle = look.tail || look.body; g.stroke();
 
   // Lv.3 망토 (몸 뒤)
   if (level >= 3) {
@@ -2504,7 +2509,7 @@ function drawCat(g, x, y, size, look, pose = {}) {
 
   // 귀 (머리보다 먼저 그려서 밑동이 가려지게)
   for (const side of [-1, 1]) {
-    g.fillStyle = look.body;
+    g.fillStyle = look.earColor || look.body;
     g.beginPath(); g.moveTo(side * (hw - 1.5), -7); g.lineTo(side * (hw - 3), -21); g.lineTo(side * 2, -14); g.closePath();
     g.fill(); g.stroke();
     g.fillStyle = look.ear;
@@ -2520,16 +2525,6 @@ function drawCat(g, x, y, size, look, pose = {}) {
   g.strokeStyle = lineColor;
   g.lineWidth = 1.6;
   g.beginPath(); headPath(); g.stroke();
-
-  // 나비넥타이 (지지)
-  if (look.bowtie) {
-    g.fillStyle = look.bowtie;
-    g.strokeStyle = lineColor;
-    g.lineWidth = 1;
-    g.beginPath(); g.moveTo(1, 8); g.lineTo(-4.5, 5.2); g.lineTo(-4.5, 10.8); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(1, 8); g.lineTo(6.5, 5.2); g.lineTo(6.5, 10.8); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.arc(1, 8, 1.6, 0, TAU); g.fill(); g.stroke();
-  }
 
   // 이마 줄무늬
   if (look.stripe) {
@@ -2585,6 +2580,10 @@ function drawCat(g, x, y, size, look, pose = {}) {
   const mouthColor = look.mouth || lineColor;
   g.fillStyle = "#ff8fa3";
   g.beginPath(); g.moveTo(-0.3, -0.5); g.lineTo(2.3, -0.5); g.lineTo(1, 1); g.closePath(); g.fill();
+  if (look.noseSpots) { // 콧구멍 자리의 까만 점 (지지)
+    g.fillStyle = look.noseSpots;
+    for (const nx of [0.1, 1.9]) { g.beginPath(); g.arc(nx, -0.1, 0.55, 0, TAU); g.fill(); }
+  }
   g.strokeStyle = mouthColor;
   g.lineWidth = 1.2;
   g.beginPath(); g.arc(-0.8, 1.2, 1.8, 0, Math.PI); g.stroke();
@@ -2636,13 +2635,19 @@ function drawCat(g, x, y, size, look, pose = {}) {
   g.restore();
 }
 
-// 몸이나 머리 모양 안에만 무늬를 칠함
+// 몸이나 머리 모양 안에만 무늬를 칠함 (타원, 또는 pts가 있으면 다각형)
 function fillPatches(g, patches, shapePath) {
   g.save();
   g.beginPath(); shapePath(); g.clip();
   for (const p of patches) {
     g.fillStyle = p.color;
-    g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU); g.fill();
+    g.beginPath();
+    if (p.pts) { // 다각형 무늬 (지지 얼굴의 ㅅ자)
+      g.moveTo(...p.pts[0]);
+      for (const pt of p.pts.slice(1)) g.lineTo(...pt);
+      g.closePath();
+    } else g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU);
+    g.fill();
   }
   g.restore();
 }
