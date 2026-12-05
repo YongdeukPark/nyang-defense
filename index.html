@@ -390,6 +390,22 @@ kbd {
 #giftMessage { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #6b5a48; white-space: pre-line; }
 #giftTo.hidden, #giftMessage.hidden { display: none; }
 .overlay .box #playBtn { font-size: 20px; padding: 14px; }
+#newGameBtn.hidden { display: none; }
+
+/* 난이도 고르기: 편하게 / 도전 */
+.mode-row { display: flex; gap: 8px; margin: 4px 0 2px; }
+.overlay .box button.mode-btn { padding: 8px 6px; background: #efe3d1; color: #6b5a48; font-size: 15px; line-height: 1.2; }
+.overlay .box button.mode-btn.on { background: #4caf50; color: #fff; }
+.mode-btn small { display: block; font-size: 11px; font-weight: normal; opacity: 0.85; }
+
+/* 휴대폰 가로: 시작 화면이 낮은 화면에 스크롤 없이 들어가게 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .overlay .box.start { padding: 10px 16px; }
+  #startCats { width: auto; height: 70px; margin: 0 auto; }
+  .box.start h2 { margin: 0 0 4px; font-size: 20px; }
+  .overlay .box.start button { margin-top: 6px; padding: 8px; }
+  .overlay .box #playBtn { padding: 10px; font-size: 17px; }
+}
 </style>
 </head>
 <body>
@@ -444,7 +460,12 @@ kbd {
       <h2>냥냥 디펜스</h2>
       <p id="giftTo" class="hidden"></p>
       <p id="giftMessage" class="hidden"></p>
+      <div class="mode-row">
+        <button class="mode-btn" data-mode="easy">🌸 편하게<small>적이 약해요</small></button>
+        <button class="mode-btn" data-mode="hard">🔥 도전<small>강화해야 깰 수 있어요</small></button>
+      </div>
       <button id="playBtn">시작하기 ▶</button>
+      <button id="newGameBtn" class="secondary hidden">이 스테이지 처음부터</button>
     </div>
   </div>
 
@@ -467,6 +488,8 @@ kbd {
         <li>🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.</li>
         <li>5·10웨이브엔 보스 로봇청소기가 털뭉치를 빨아들여요. 검은냥·지지·뚱냥이 효과적이에요.</li>
         <li>🗺️ 버튼으로 스테이지를 고를 수 있어요. 쉬움(정원) 5개 → 보통(거실) 5개 → 어려움(부엌) 5개, 깨면 다음 스테이지가 열려요.</li>
+        <li>🌸 편하게 / 🔥 도전은 시작 화면이나 🗺️ 스테이지 고르기에서 바꿀 수 있어요. 바꾸면 다음 웨이브부터 적용돼요.</li>
+        <li>게임은 웨이브 사이마다 저장돼요. 앱이 꺼져도 다시 열면 '이어하기'로 그 웨이브 시작 전부터 할 수 있어요.</li>
         <li>🔊 버튼으로 배경음악과 효과음을 따로 켜고 끌 수 있어요.</li>
         <li>키보드: <kbd>1</kbd>~<kbd>8</kbd> 고양이 선택, <kbd>B</kbd> 츄르 폭탄, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>P</kbd> 일시정지, <kbd>F</kbd> 2배속, <kbd>Esc</kbd> 취소</li>
       </ul>
@@ -486,6 +509,10 @@ kbd {
   <div id="mapOverlay" class="overlay hidden">
     <div class="box maps">
       <h2>🗺️ 스테이지 고르기 <span id="starTotal"></span></h2>
+      <div class="mode-row">
+        <button class="mode-btn" data-mode="easy">🌸 편하게<small>적이 약해요</small></button>
+        <button class="mode-btn" data-mode="hard">🔥 도전<small>강화해야 깰 수 있어요</small></button>
+      </div>
       <p id="mapNote">스테이지를 깨면 다음 스테이지가 열려요. 고르면 처음부터 다시 시작해요.</p>
       <div id="mapList"></div>
       <button id="mapCloseBtn" class="secondary">닫기</button>
@@ -741,6 +768,7 @@ const START_CHURU = 180;
 const START_HP = 10;
 const WAVE_CLEAR_BONUS = 30;
 const WAVE_HP_GROWTH = 0.45; // 웨이브마다 적 체력 +45% (뒤로 갈수록 강화가 꼭 필요)
+const EASY_HP = 0.65; // '편하게' 난이도: 적 체력 배율 (자동 플레이로 재어서, 강화를 덜 해도 깰 수 있게)
 const EMOJI_FONT = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
 const TAU = Math.PI * 2;
 
@@ -1273,7 +1301,47 @@ for (const [key, t] of Object.entries(TOWER_TYPES)) {
 // ===== 상태 =====
 let state;
 
+// 난이도: "easy"(편하게) / "hard"(도전). 다음 웨이브부터 바로 적용
+let mode = localStorage.getItem("nyang-mode") === "easy" ? "easy" : "hard";
+function setMode(m) {
+  mode = m;
+  localStorage.setItem("nyang-mode", m);
+  document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+}
+
+// ===== 이어하기: 웨이브 사이의 상태를 저장 → 앱이 꺼져도 그 웨이브 시작 전부터 다시 =====
+const SAVE_KEY = "nyang-save";
+function saveGame() {
+  if (!state || state.over) return;
+  const towers = state.towers.map((t) => ({ k: t.typeKey, c: t.c, r: t.r, level: t.level, branch: t.branch, spent: t.spent }));
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ map: mapIndex, wave: state.waveIndex, hp: state.hp, churu: state.churu, bombCd: state.bombCd, towers }));
+}
+function clearSave() {
+  localStorage.removeItem(SAVE_KEY);
+}
+function readSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    return s && MAPS[s.map] && s.map <= cleared + 1 ? s : null;
+  } catch (e) { return null; }
+}
+function restoreGame(s) {
+  mapIndex = s.map;
+  resetGame();
+  Object.assign(state, { waveIndex: s.wave, hp: s.hp, churu: s.churu, bombCd: s.bombCd || 0 });
+  for (const t of s.towers) {
+    if (!TOWER_TYPES[t.k] || !canPlace(t.c, t.r)) continue;
+    Object.assign(addTower(t.k, t.c, t.r), { level: t.level, branch: t.branch, spent: t.spent });
+  }
+  state.effects = [];
+  saveGame(); // resetGame이 지운 저장을 다시
+}
+// 다른 앱으로 갈 때(아이폰은 이때 앱을 꺼버리기도 함) 웨이브 사이라면 지금 상태를 저장
+document.addEventListener("visibilitychange", () => { if (document.hidden && state && !state.waveActive) saveGame(); });
+window.addEventListener("pagehide", () => { if (state && !state.waveActive) saveGame(); });
+
 function resetGame() {
+  clearSave();
   loadMap(mapIndex);
   state = {
     churu: START_CHURU,
@@ -1306,8 +1374,9 @@ function totalWaves() {
 
 function startWave() {
   if (state.waveActive || state.over || state.waveIndex >= totalWaves()) return;
+  saveGame(); // 웨이브 도중 앱이 꺼지면 이 웨이브 시작 전으로 돌아옴
   state.paused = false;
-  const hpScale = (1 + WAVE_HP_GROWTH * state.waveIndex) * MAPS[mapIndex].hpMul;
+  const hpScale = (1 + WAVE_HP_GROWTH * state.waveIndex) * MAPS[mapIndex].hpMul * (mode === "easy" ? EASY_HP : 1);
   let t = 0;
   state.spawnQueue = [];
   for (const g of waveDef(state.waveIndex)) {
@@ -1376,17 +1445,22 @@ function catCost(key) {
   return Math.round((TOWER_TYPES[key].cost * (1 + 0.4 * owned)) / 5) * 5;
 }
 
+function addTower(key, c, r) {
+  const t = {
+    type: TOWER_TYPES[key], c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, cd: 0,
+    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10, spent: 0,
+    typeKey: key, branch: null,
+  };
+  state.towers.push(t);
+  return t;
+}
+
 function placeTower(c, r) {
-  const type = TOWER_TYPES[state.selected];
   const price = catCost(state.selected);
   if (state.over || !canPlace(c, r) || state.churu < price) return;
   state.churu -= price;
   Sound.play("meow", state.selected);
-  state.towers.push({
-    type, c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, cd: 0,
-    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10, spent: price,
-    typeKey: state.selected, branch: null,
-  });
+  addTower(state.selected, c, r).spent = price;
 }
 
 function moveTower(t, c, r) {
@@ -1475,6 +1549,7 @@ function upgradeTower(t, branch) {
 
 function endGame(win) {
   state.over = true;
+  clearSave();
   Sound.play(win ? "win" : "lose");
   state.bombArmed = false;
   if (MAPS[mapIndex].endless) {
@@ -1741,6 +1816,7 @@ function update(dt) {
         }
       }
       state.churu += WAVE_CLEAR_BONUS;
+      saveGame();
       Sound.play("clear");
       state.effects.push({
         kind: "text", x: canvas.width / 2, y: canvas.height / 2,
@@ -3031,8 +3107,28 @@ function loop(now) {
     el.classList.remove("hidden");
   }
   const startOverlay = document.getElementById("startOverlay");
-  document.getElementById("playBtn").addEventListener("click", (ev) => {
+  const playBtn = document.getElementById("playBtn");
+  const newGameBtn = document.getElementById("newGameBtn");
+  // 난이도 버튼 (시작 화면·스테이지 고르기 화면에 똑같이 있음)
+  document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", (ev) => {
     ev.currentTarget.blur();
+    setMode(b.dataset.mode);
+  }));
+  setMode(mode);
+  const saved = readSave();
+  if (!saved) resetGame();
+  else {
+    restoreGame(saved);
+    playBtn.textContent = `이어하기 ▶ (${MAPS[saved.map].name} · ${saved.wave + 1}웨이브부터)`;
+    newGameBtn.classList.remove("hidden");
+  }
+  playBtn.addEventListener("click", (ev) => {
+    ev.currentTarget.blur();
+    startOverlay.classList.add("hidden");
+  });
+  newGameBtn.addEventListener("click", (ev) => {
+    ev.currentTarget.blur();
+    resetGame();
     startOverlay.classList.add("hidden");
   });
 })();
@@ -3042,7 +3138,6 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => { /* 지원 안 하는 환경은 그냥 온라인으로 */ });
 }
 
-resetGame();
 requestAnimationFrame(loop);
 </script>
 </body>
