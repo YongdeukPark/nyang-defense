@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 아이패드 '홈 화면에 추가'로 앱처럼 전체 화면 실행 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="냥냥 디펜스">
+  <meta name="theme-color" content="#fdf6ec">
+  <title>냥냥 디펜스</title>
+  <style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fdf6ec;
+  padding: 12px;
+  font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: #4a3b2c;
+  /* 아이패드: 길게 눌러도 글자 선택·메뉴가 뜨지 않게, 두 번 탭해도 확대되지 않게 */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+h1 { margin: 0 0 12px; font-size: 28px; }
+h2 { margin: 16px 0 8px; font-size: 16px; }
+
+#main { display: flex; gap: 16px; align-items: flex-start; }
+
+#game {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 800px;
+  height: auto;
+  border: 4px solid #8b5e3c;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#panel {
+  flex: 0 0 220px;
+  background: #fff;
+  border: 2px solid #e6d3b8;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.stats div { font-size: 15px; margin-bottom: 4px; }
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border: 2px solid #e6d3b8;
+  border-radius: 6px;
+  background: #fffaf2;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.shop-item .icon { width: 44px; height: 44px; flex-shrink: 0; }
+.shop-item .info { font-size: 12px; line-height: 1.4; }
+.shop-item .air {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #d8ecff;
+  color: #2f6fb0;
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.shop-item.selected { border-color: #f5a623; background: #fff1d6; }
+.shop-item.poor { opacity: 0.5; }
+
+#catInfo {
+  margin-top: 10px;
+  padding: 10px;
+  border: 2px solid #ffc93c;
+  border-radius: 8px;
+  background: #fffbea;
+}
+#catInfo.hidden { display: none; }
+.cat-title { font-size: 15px; margin-bottom: 6px; }
+#infoLevel { color: #e08a00; font-weight: bold; }
+#infoStats { width: 100%; font-size: 12px; border-collapse: collapse; }
+#infoStats td { padding: 1px 0; }
+#infoStats td:last-child { text-align: right; }
+#infoStats .next { color: #2e9d4f; font-weight: bold; }
+#infoStats .note td { color: #c48a00; text-align: left; }
+
+#upgradeBtn, #moveBtn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+#upgradeBtn { background: #4caf50; color: #fff; }
+#upgradeBtn:disabled { background: #ccc; cursor: default; }
+#moveBtn { background: #e6d3b8; color: #4a3b2c; }
+
+#startBtn, #restartBtn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #f5a623;
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+#startBtn:disabled { background: #ccc; cursor: default; }
+
+.help { font-size: 12px; color: #8a7a68; line-height: 1.5; }
+kbd {
+  padding: 0 4px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #f5f5f5;
+  font-size: 11px;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+#overlay.hidden { display: none; }
+#overlay .box {
+  width: 300px;
+  padding: 24px;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+}
+#overlay h2 { font-size: 24px; margin-top: 0; }
+
+/* 세로 화면(아이패드 세로 등): 게임판 아래에 패널을 넓게 배치 */
+@media (max-width: 1060px) {
+  #main { flex-direction: column; align-items: center; }
+  #game { width: 100%; }
+  #panel { flex: none; width: 100%; max-width: 800px; }
+  #shop {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+  }
+  .shop-item { margin-bottom: 0; }
+}
+</style>
+</head>
+<body>
+  <div id="app">
+    <h1>🐱 냥냥 디펜스</h1>
+    <div id="main">
+      <canvas id="game" width="800" height="480"></canvas>
+      <aside id="panel">
+        <div class="stats">
+          <div>🥫 참치캔 <b id="hp"></b></div>
+          <div>🍬 츄르 <b id="churu"></b></div>
+          <div>🌊 웨이브 <b id="wave"></b></div>
+        </div>
+        <h2>고양이 배치</h2>
+        <div id="shop"></div>
+        <div id="catInfo" class="hidden">
+          <div class="cat-title"><b id="infoName"></b> <span id="infoLevel"></span></div>
+          <table id="infoStats"></table>
+          <button id="upgradeBtn"></button>
+          <button id="moveBtn"></button>
+        </div>
+        <button id="startBtn">웨이브 시작 ▶</button>
+        <p class="help">
+          고양이를 고르고 빈 바닥을 눌러 배치하세요.<br>
+          놓은 고양이를 누르면 강화하거나 옮길 수 있어요. 다시 누르면 선택 해제. (옮기기 무료)<br>
+          🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.<br>
+          키보드 단축키: <kbd>1</kbd>~<kbd>5</kbd> 고양이 선택, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <div id="overlay" class="hidden">
+    <div class="box">
+      <h2 id="overlayTitle"></h2>
+      <p id="overlayText"></p>
+      <button id="restartBtn">다시 하기</button>
+    </div>
+  </div>
+
+  <script>
+"use strict";
+
+// ===== 설정 =====
+const TILE = 40;
+const COLS = 20;
+const ROWS = 12;
+const START_CHURU = 150;
+const START_HP = 20;
+const WAVE_CLEAR_BONUS = 30;
+const WAVE_HP_GROWTH = 0.3; // 웨이브마다 적 체력 +30%
+const EMOJI_FONT = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+const TAU = Math.PI * 2;
+
+// 적이 지나가는 길 (격자 좌표). 첫 점은 화면 밖 쥐구멍, 마지막 점은 참치캔.
+const WAYPOINTS = [[-1, 2], [5, 2], [5, 8], [11, 8], [11, 3], [16, 3], [16, 9], [19, 9]];
+
+// role:   attack(투사체 공격) / slow(주변 적 감속) / buff(주변 고양이 공격력 강화)
+// motion: 고양이별 모션 (catPose 참고)
+// shot:   투사체 모양 yarn(털뭉치) / dart(빠른 발톱 한 줄기) / lob(포물선 실뭉치, 범위 피해)
+const TOWER_TYPES = {
+  cheese: {
+    name: "치즈냥", desc: "냥냥펀치로 털뭉치 연사",
+    role: "attack", motion: "punch", shot: "yarn", antiAir: true,
+    cost: 50, range: 100, damage: 10, cooldown: 0.5, projSpeed: 400, projColor: "#ff9f43",
+    look: { body: "#ffb35c", line: "#b9672a", stripe: "#e8863a", belly: "#fff1dc", ear: "#ffb8c2", eye: "#3b2a20" },
+  },
+  black: {
+    name: "검은냥", desc: "폴짝 뛰며 장거리 저격",
+    role: "attack", motion: "pounce", shot: "dart", antiAir: true,
+    cost: 100, range: 180, damage: 60, cooldown: 1.2, projSpeed: 800, projColor: "#8e7cc3",
+    look: {
+      body: "#4a4560", line: "#24212e", belly: "#625c7c", ear: "#ff9fb0", eye: "#ffd84d", pupil: "#24212e",
+      lid: "#ffd84d", mouth: "#ffd6de",
+    },
+  },
+  calico: {
+    name: "삼색냥", desc: "실뭉치 던지기 (범위 피해)",
+    role: "attack", motion: "throw", shot: "lob",
+    cost: 125, range: 130, damage: 30, splash: 55, cooldown: 1.6, projSpeed: 260, projColor: "#ff6f91",
+    look: {
+      body: "#fffaf2", line: "#a9825f", belly: "#ffffff", ear: "#ffb8c2", eye: "#3b2a20",
+      headPatches: [
+        { x: -8, y: -11, rx: 8, ry: 6.5, color: "#ff9f4a" },
+        { x: 9, y: -10, rx: 6.5, ry: 5.5, color: "#4b4242" },
+      ],
+      bodyPatches: [{ x: -6, y: 6, rx: 5, ry: 4, color: "#4b4242" }, { x: 7, y: 9, rx: 4, ry: 3.5, color: "#ff9f4a" }],
+    },
+  },
+  chubby: {
+    name: "뚱냥", desc: "코골이 파동: 범위 피해 + 50% 감속",
+    role: "slow", motion: "nap",
+    cost: 75, range: 100, slow: 0.5, damage: 6, cooldown: 1.0, projColor: "#7f96ff",
+    look: { body: "#aab4c8", line: "#5d6880", belly: "#e8edf5", ear: "#ffb8c2", eye: "#3b3550", chub: true },
+  },
+  persian: {
+    name: "페르시안", desc: "응원: 주변 고양이 공격력 +60%",
+    role: "buff", motion: "sway",
+    cost: 100, range: 130, buff: 1.6,
+    look: {
+      body: "#fbf1df", line: "#c4a274", belly: "#ffffff", ear: "#ffc6cf", eye: "#5aa9e6", pupil: "#1f3550",
+      fluffy: true, crown: true,
+    },
+  },
+};
+
+// bite: 참치캔에 도착하면 빼앗는 개수
+// flying: 길을 무시하고 쥐구멍에서 참치캔으로 곧장 날아옴. antiAir 고양이(치즈냥·검은냥)만 공격 가능
+// boss:   로봇청소기. 4초마다 1.5초 동안 흡입 모드 → 근처 털뭉치·실뭉치를 빨아들임 (검은냥 발톱은 못 빨아들임)
+const ENEMY_TYPES = {
+  mouse: { name: "생쥐", emoji: "🐭", hp: 40, speed: 60, reward: 5, bite: 1 },
+  roach: { name: "바퀴벌레", emoji: "🪳", hp: 20, speed: 120, reward: 4, bite: 1 },
+  hamster: { name: "햄스터 볼", emoji: "🐹", hp: 160, speed: 38, reward: 10, bite: 2 },
+  pigeon: { name: "비둘기", emoji: "🕊️", hp: 35, speed: 75, reward: 6, bite: 1, flying: true },
+  robot: { name: "로봇청소기", hp: 600, speed: 28, reward: 60, bite: 5, boss: true },
+};
+const VACUUM_RADIUS = 55;
+
+// 각 웨이브는 순서대로 나오는 무리들의 목록. 5·10웨이브는 보스 웨이브
+const WAVES = [
+  [{ type: "mouse", count: 8, interval: 1.0 }],
+  [{ type: "mouse", count: 12, interval: 0.8 }],
+  [{ type: "roach", count: 12, interval: 0.6 }],
+  [{ type: "mouse", count: 10, interval: 0.8 }, { type: "hamster", count: 3, interval: 1.5 }],
+  [{ type: "mouse", count: 8, interval: 0.7 }, { type: "robot", count: 1, interval: 2 }, { type: "roach", count: 10, interval: 0.5 }],
+  [{ type: "pigeon", count: 8, interval: 1.0 }, { type: "mouse", count: 12, interval: 0.6 }],
+  [{ type: "hamster", count: 6, interval: 1.2 }, { type: "roach", count: 15, interval: 0.4 }],
+  [{ type: "pigeon", count: 12, interval: 0.7 }, { type: "hamster", count: 6, interval: 1.0 }],
+  [
+    { type: "mouse", count: 15, interval: 0.4 }, { type: "pigeon", count: 10, interval: 0.5 },
+    { type: "roach", count: 15, interval: 0.3 }, { type: "hamster", count: 6, interval: 0.8 },
+  ],
+  [
+    { type: "hamster", count: 8, interval: 0.8 }, { type: "robot", count: 2, interval: 6 },
+    { type: "pigeon", count: 12, interval: 0.5 }, { type: "mouse", count: 15, interval: 0.4 },
+  ],
+];
+
+// ===== 길 계산 =====
+const pathCells = new Set();
+for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+  const [x1, y1] = WAYPOINTS[i];
+  const [x2, y2] = WAYPOINTS[i + 1];
+  const dx = Math.sign(x2 - x1);
+  const dy = Math.sign(y2 - y1);
+  let x = x1, y = y1;
+  for (;;) {
+    if (x >= 0) pathCells.add(x + "," + y);
+    if (x === x2 && y === y2) break;
+    x += dx;
+    y += dy;
+  }
+}
+const PATH_PX = WAYPOINTS.map(([c, r]) => ({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 }));
+const FLY_PATH = [PATH_PX[0], PATH_PX[PATH_PX.length - 1]]; // 비둘기: 쥐구멍 → 참치캔 직선
+
+function pathLength(path) {
+  let len = 0;
+  for (let i = 0; i < path.length - 1; i++) len += Math.hypot(path[i + 1].x - path[i].x, path[i + 1].y - path[i].y);
+  return len;
+}
+
+// ===== DOM =====
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const hpEl = document.getElementById("hp");
+const churuEl = document.getElementById("churu");
+const waveEl = document.getElementById("wave");
+const shopEl = document.getElementById("shop");
+const startBtn = document.getElementById("startBtn");
+const overlay = document.getElementById("overlay");
+
+const shopButtons = {};
+for (const [key, t] of Object.entries(TOWER_TYPES)) {
+  const btn = document.createElement("button");
+  btn.className = "shop-item";
+  const icon = document.createElement("canvas");
+  icon.className = "icon";
+  icon.width = 88;
+  icon.height = 88;
+  const ictx = icon.getContext("2d");
+  ictx.scale(2, 2);
+  drawCat(ictx, 22, 22, 38, t.look, idlePose(t));
+  btn.appendChild(icon);
+  btn.insertAdjacentHTML("beforeend",
+    `<span class="info"><b>${t.name}</b> · 🍬${t.cost}${t.antiAir ? ' <span class="air">공중 OK</span>' : ""}<br>${t.desc}</span>`);
+  btn.addEventListener("click", () => {
+    btn.blur(); // 포커스가 남으면 Space가 버튼을 눌러버림
+    state.selected = key;
+    state.moving = null;
+    state.inspect = null;
+  });
+  shopEl.appendChild(btn);
+  shopButtons[key] = btn;
+}
+
+// ===== 상태 =====
+let state;
+
+function resetGame() {
+  state = {
+    churu: START_CHURU,
+    hp: START_HP,
+    waveIndex: 0,      // 지금까지 시작한 웨이브 수
+    waveActive: false,
+    waveTime: 0,
+    spawnQueue: [],
+    towers: [],
+    enemies: [],
+    projectiles: [],
+    effects: [],
+    selected: "cheese",
+    moving: null,      // 옮기려고 집어 든 고양이
+    inspect: null,     // 클릭해서 선택한 고양이 (정보 카드)
+    hover: null,
+    over: false,
+  };
+  overlay.classList.add("hidden");
+}
+
+function startWave() {
+  if (state.waveActive || state.over || state.waveIndex >= WAVES.length) return;
+  const hpScale = 1 + WAVE_HP_GROWTH * state.waveIndex;
+  let t = 0;
+  state.spawnQueue = [];
+  for (const g of WAVES[state.waveIndex]) {
+    for (let i = 0; i < g.count; i++) {
+      state.spawnQueue.push({ type: g.type, at: t, hpScale });
+      t += g.interval;
+    }
+  }
+  state.waveTime = 0;
+  state.waveActive = true;
+  state.waveIndex++;
+}
+
+function spawnEnemy({ type, hpScale }) {
+  const def = ENEMY_TYPES[type];
+  const hp = Math.round(def.hp * hpScale);
+  const path = def.flying ? FLY_PATH : PATH_PX;
+  state.enemies.push({
+    def, hp, maxHp: hp, path, pathLen: pathLength(path),
+    x: path[0].x, y: path[0].y,
+    seg: 0, dist: 0, age: 0, dead: false, slowMul: 1, vacuumOn: false,
+  });
+  if (def.boss) {
+    state.effects.push({
+      kind: "text", x: canvas.width / 2, y: canvas.height / 2 - 30,
+      text: "⚠️ 보스 로봇청소기 등장! 털뭉치를 빨아들여요", life: 2.5,
+    });
+  }
+}
+
+function towerAt(c, r) {
+  return state.towers.find((t) => t.c === c && t.r === r) || null;
+}
+
+function canPlace(c, r) {
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return false;
+  if (pathCells.has(c + "," + r)) return false;
+  return !towerAt(c, r);
+}
+
+function placeTower(c, r) {
+  const type = TOWER_TYPES[state.selected];
+  if (state.over || !canPlace(c, r) || state.churu < type.cost) return;
+  state.churu -= type.cost;
+  state.towers.push({
+    type, c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, cd: 0,
+    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10,
+  });
+}
+
+function moveTower(t, c, r) {
+  t.c = c; t.r = r;
+  t.x = c * TILE + TILE / 2;
+  t.y = r * TILE + TILE / 2;
+  state.moving = null;
+}
+
+// ===== 강화 =====
+// 레벨이 1 오를 때마다: 공격력 +60%, 사거리 +10%, 공격 간격 -10%, 폭발 범위 +15%,
+// 감속 +10%p(최대 70%), 페르시안 응원 +20%p
+const MAX_LEVEL = 3;
+const LEVEL_UP = { damage: 0.6, range: 0.1, cooldown: -0.1, splash: 0.15 };
+
+function stat(t, key) {
+  const base = t.type[key];
+  const n = t.level - 1;
+  if (key === "slow") return Math.min(0.7, base + 0.1 * n);
+  if (key === "buff") return base + 0.2 * n;
+  return base * (1 + (LEVEL_UP[key] || 0) * n);
+}
+
+// 다음 레벨로 올리는 비용: 기본 가격 × 0.8 × 현재 레벨 (5 단위 반올림)
+function upgradeCost(t) {
+  return Math.round((t.type.cost * 0.8 * t.level) / 5) * 5;
+}
+
+function upgradeTower(t) {
+  if (!t || state.over || t.level >= MAX_LEVEL || state.churu < upgradeCost(t)) return;
+  state.churu -= upgradeCost(t);
+  t.level++;
+  t.since = 0; // 강화 순간 공격 모션 한 번 재생
+  state.effects.push({ kind: "ring", x: t.x, y: t.y, r: 26, color: "#ffc93c", life: 0.5, max: 0.5 });
+  state.effects.push({ kind: "text", x: t.x, y: t.y - 24, text: `Lv.${t.level}!`, life: 1.0 });
+}
+
+function endGame(win) {
+  state.over = true;
+  document.getElementById("overlayTitle").textContent = win ? "🎉 승리!" : "😿 패배...";
+  document.getElementById("overlayText").textContent = win
+    ? `참치캔을 지켜냈어요! 남은 참치캔: ${state.hp}`
+    : `웨이브 ${state.waveIndex}에서 참치캔을 모두 빼앗겼어요.`;
+  overlay.classList.remove("hidden");
+}
+
+// ===== 전투 =====
+function fire(t, target) {
+  const dmg = stat(t, "damage") * t.buff;
+  if (t.type.shot === "lob") {
+    // 쏜 순간 적이 있던 자리로 포물선을 그리며 날아감 (유도 X)
+    const d = Math.hypot(target.x - t.x, target.y - t.y);
+    state.projectiles.push({
+      kind: "lob", type: t.type, dmg, splash: stat(t, "splash"),
+      sx: t.x, sy: t.y - 10, tx: target.x, ty: target.y,
+      t: 0, dur: Math.max(0.35, d / t.type.projSpeed), x: t.x, y: t.y, z: 0, done: false,
+    });
+  } else {
+    state.projectiles.push({ kind: "homing", type: t.type, dmg, x: t.x, y: t.y - 4, target, done: false });
+  }
+}
+
+function hurt(e, dmg) {
+  if (e.dead) return;
+  e.hp -= dmg;
+  if (e.hp <= 0) {
+    e.dead = true;
+    state.churu += e.def.reward;
+    state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${e.def.reward}`, life: 0.8 });
+  }
+}
+
+function explode(p) {
+  for (const e of state.enemies) {
+    if (!e.def.flying && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) hurt(e, p.dmg);
+  }
+  state.effects.push({ kind: "ring", x: p.tx, y: p.ty, r: p.splash, color: p.type.projColor, life: 0.35, max: 0.35 });
+}
+
+// ===== 업데이트 =====
+function update(dt) {
+  if (state.over) return;
+
+  if (state.waveActive) {
+    state.waveTime += dt;
+    while (state.spawnQueue.length && state.spawnQueue[0].at <= state.waveTime) {
+      spawnEnemy(state.spawnQueue.shift());
+    }
+  }
+
+  // 오라: 페르시안은 주변 공격 고양이를 강화, 뚱냥은 주변 적을 느리게 (겹쳐도 가장 센 효과 하나만)
+  for (const t of state.towers) t.buff = 1;
+  for (const b of state.towers) {
+    if (b.type.role !== "buff") continue;
+    for (const t of state.towers) {
+      if (t.type.role !== "buff" && Math.hypot(t.x - b.x, t.y - b.y) <= stat(b, "range")) {
+        t.buff = Math.max(t.buff, stat(b, "buff"));
+      }
+    }
+  }
+  for (const e of state.enemies) {
+    e.slowMul = 1;
+    if (e.def.flying) continue;
+    for (const n of state.towers) {
+      if (n.type.role === "slow" && Math.hypot(e.x - n.x, e.y - n.y) <= stat(n, "range")) {
+        e.slowMul = Math.min(e.slowMul, 1 - stat(n, "slow"));
+      }
+    }
+  }
+
+  // 적 이동
+  for (const e of state.enemies) {
+    e.age += dt;
+    e.vacuumOn = !!e.def.boss && e.age % 4 > 2.5;
+    const path = e.path, last = path.length - 1;
+    let move = e.def.speed * e.slowMul * dt;
+    while (move > 0 && e.seg < last) {
+      const tgt = path[e.seg + 1];
+      const dx = tgt.x - e.x, dy = tgt.y - e.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= move) {
+        e.x = tgt.x; e.y = tgt.y; e.seg++;
+        e.dist += d; move -= d;
+      } else {
+        e.x += (dx / d) * move; e.y += (dy / d) * move;
+        e.dist += move; move = 0;
+      }
+    }
+    if (e.seg >= last && !e.dead) {
+      e.dead = true;
+      state.hp -= e.def.bite;
+      if (e.def.bite > 1) state.effects.push({ kind: "text", x: e.x - 20, y: e.y - 20, text: `-${e.def.bite}🥫`, life: 1.2 });
+    }
+  }
+
+  // 고양이 공격: 사거리 안에서 참치캔에 가장 가까운 적을 노림
+  for (const t of state.towers) {
+    t.since += dt;
+    if (t.type.role === "buff") continue;
+    t.cd -= dt;
+    if (t.cd > 0) continue;
+    if (t.type.role === "slow") {
+      // 뚱냥 코골이 파동: 범위 안 모든 적에게 피해
+      const hit = state.enemies.filter((e) => !e.dead && !e.def.flying && Math.hypot(e.x - t.x, e.y - t.y) <= stat(t, "range"));
+      if (hit.length) {
+        for (const e of hit) hurt(e, stat(t, "damage") * t.buff);
+        state.effects.push({ kind: "ring", x: t.x, y: t.y, r: stat(t, "range"), color: t.type.projColor, life: 0.5, max: 0.5 });
+        t.cd = stat(t, "cooldown");
+        t.since = 0;
+      }
+      continue;
+    }
+    let best = null;
+    for (const e of state.enemies) {
+      if (e.dead || (e.def.flying && !t.type.antiAir)) continue;
+      if (Math.hypot(e.x - t.x, e.y - t.y) > stat(t, "range")) continue;
+      if (!best || e.pathLen - e.dist < best.pathLen - best.dist) best = e;
+    }
+    if (best) {
+      fire(t, best);
+      t.cd = stat(t, "cooldown");
+      t.since = 0;
+      if (best.x !== t.x) t.facing = best.x > t.x ? 1 : -1;
+    }
+  }
+
+  // 투사체
+  const vacuums = state.enemies.filter((e) => e.vacuumOn && !e.dead);
+  for (const p of state.projectiles) {
+    if (p.type.shot !== "dart" && vacuums.some((v) => Math.hypot(v.x - p.x, v.y - p.y) < VACUUM_RADIUS)) {
+      p.done = true; // 로봇청소기가 털뭉치를 빨아들임
+      state.effects.push({ kind: "text", x: p.x, y: p.y, text: "슉!", life: 0.4 });
+      continue;
+    }
+    if (p.kind === "lob") {
+      p.t += dt;
+      const f = Math.min(p.t / p.dur, 1);
+      p.x = p.sx + (p.tx - p.sx) * f;
+      p.y = p.sy + (p.ty - p.sy) * f;
+      p.z = Math.sin(f * Math.PI) * 45;
+      if (f >= 1) { p.done = true; explode(p); }
+      continue;
+    }
+    const e = p.target;
+    if (e.dead) { p.done = true; continue; }
+    const dx = e.x - p.x, dy = e.y - p.y;
+    const d = Math.hypot(dx, dy);
+    const step = p.type.projSpeed * dt;
+    p.dirX = dx / d; p.dirY = dy / d;
+    if (d <= step) {
+      p.done = true;
+      hurt(e, p.dmg);
+    } else {
+      p.x += p.dirX * step;
+      p.y += p.dirY * step;
+    }
+  }
+
+  for (const f of state.effects) {
+    f.life -= dt;
+    if (f.kind === "text") f.y -= 30 * dt;
+  }
+
+  state.enemies = state.enemies.filter((e) => !e.dead);
+  state.projectiles = state.projectiles.filter((p) => !p.done);
+  state.effects = state.effects.filter((f) => f.life > 0);
+
+  if (state.hp <= 0) {
+    state.hp = 0;
+    endGame(false);
+    return;
+  }
+
+  if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
+    state.waveActive = false;
+    if (state.waveIndex >= WAVES.length) {
+      endGame(true);
+    } else {
+      state.churu += WAVE_CLEAR_BONUS;
+      state.effects.push({
+        kind: "text", x: canvas.width / 2, y: canvas.height / 2,
+        text: `웨이브 클리어! +${WAVE_CLEAR_BONUS}`, life: 1.5,
+      });
+    }
+  }
+}
+
+// ===== 고양이 모션 =====
+function idlePose(type) {
+  return type.motion === "nap" ? { eyes: "sleepy" } : {};
+}
+
+// 고양이마다 다른 대기·공격 모션. t.since = 마지막 공격 후 지난 시간(초)
+function catPose(t) {
+  const ph = t.phase, a = t.since;
+  const pose = {
+    facing: t.facing,
+    lift: Math.abs(Math.sin(animTime * 3 + ph)) * 1.5,
+    eyes: (animTime + ph) % 3.2 < 0.15 ? "blink" : "open",
+    tailWag: Math.sin(animTime * 4 + ph) * 3,
+    paw: 0, armsUp: 0, squash: 1, tilt: 0,
+  };
+  switch (t.type.motion) {
+    case "punch": // 치즈냥: 앞발을 쭉 뻗는 냥냥펀치
+      if (a < 0.18) pose.paw = Math.sin((a / 0.18) * Math.PI);
+      break;
+    case "pounce": // 검은냥: 폴짝 뛰어오르며 쏘고, 착지할 때 납작
+      if (a < 0.22) { pose.lift += Math.sin((a / 0.22) * Math.PI) * 10; pose.squash = 1.08; }
+      else if (a < 0.34) pose.squash = 0.82;
+      break;
+    case "throw": // 삼색냥: 두 앞발을 번쩍 들어 뒤로 젖혔다 던짐
+      if (a < 0.4) {
+        pose.armsUp = Math.sin((a / 0.4) * Math.PI);
+        pose.tilt = -0.18 * pose.armsUp;
+      }
+      break;
+    case "nap": // 뚱냥: 졸면서 크게 숨쉬다가, 코골이 파동을 낼 때 몸이 푹 꺼짐
+      pose.lift = 0;
+      pose.squash = 1 + Math.sin(animTime * 2 + ph) * 0.06;
+      if (a < 0.3) pose.squash -= Math.sin((a / 0.3) * Math.PI) * 0.15;
+      pose.eyes = "sleepy";
+      pose.tailWag = Math.sin(animTime * 1.5 + ph) * 1.5;
+      break;
+    case "sway": // 페르시안: 우아하게 좌우로 살랑살랑
+      pose.lift = 0;
+      pose.tilt = Math.sin(animTime * 1.6 + ph) * 0.12;
+      break;
+  }
+  return pose;
+}
+
+// ===== 그리기 =====
+function drawEmoji(emoji, x, y, size) {
+  ctx.font = `${size}px ${EMOJI_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, x, y);
+}
+
+function drawYarn(x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x - r * 0.4, y - r * 0.4, r * 0.8, 0.2, 1.6); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + r * 0.4, y + r * 0.2, r * 0.8, 3.3, 4.6); ctx.stroke();
+}
+
+function draw() {
+  // 거실 바닥
+  ctx.fillStyle = "#f3e3c3";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "rgba(139, 94, 60, 0.12)";
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath(); ctx.moveTo(c * TILE, 0); ctx.lineTo(c * TILE, canvas.height); ctx.stroke();
+  }
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath(); ctx.moveTo(0, r * TILE); ctx.lineTo(canvas.width, r * TILE); ctx.stroke();
+  }
+
+  // 길 (러그)
+  ctx.fillStyle = "#c98b5a";
+  for (const key of pathCells) {
+    const [c, r] = key.split(",").map(Number);
+    ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+  }
+
+  // 쥐구멍과 참치캔
+  drawEmoji("🕳️", TILE / 2, PATH_PX[0].y, 30);
+  drawEmoji("🥫", PATH_PX[PATH_PX.length - 1].x, PATH_PX[PATH_PX.length - 1].y, 32);
+
+  // 뚱냥·페르시안 오라
+  for (const t of state.towers) {
+    if (t.type.role === "attack") continue;
+    const slow = t.type.role === "slow";
+    ctx.fillStyle = slow ? "rgba(120,150,255,0.08)" : "rgba(255,210,60,0.08)";
+    ctx.beginPath(); ctx.arc(t.x, t.y, stat(t, "range"), 0, TAU); ctx.fill();
+    if (slow) continue; // 뚱냥 파동 링은 실제 공격할 때 이펙트로 그림
+    const f = ((animTime + t.phase) % 2) / 2;
+    ctx.strokeStyle = `rgba(240,180,0,${0.5 * (1 - f)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(t.x, t.y, stat(t, "range") * f, 0, TAU); ctx.stroke();
+  }
+
+  // 배치·옮기기 미리보기
+  const h = state.hover;
+  if (h && !state.over) {
+    const existing = towerAt(h.c, h.r);
+    const x = h.c * TILE + TILE / 2, y = h.r * TILE + TILE / 2;
+    if (existing) {
+      if (existing !== state.inspect) {
+        drawRange(existing.x, existing.y, stat(existing, "range"), "rgba(255,255,255,0.25)");
+      }
+    } else {
+      const m = state.moving;
+      const type = m ? m.type : TOWER_TYPES[state.selected];
+      const level = m ? m.level : 1;
+      const ok = canPlace(h.c, h.r) && (m || state.churu >= type.cost);
+      drawRange(x, y, stat({ type, level }, "range"), ok ? "rgba(255,255,255,0.3)" : "rgba(255,80,80,0.25)");
+      ctx.globalAlpha = 0.55;
+      drawCat(ctx, x, y, catSize(level), type.look, { ...idlePose(type), level });
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // 선택한 고양이: 사거리와 발밑 금색 링
+  const sel = state.inspect;
+  if (sel && !state.over) {
+    drawRange(sel.x, sel.y, stat(sel, "range"), "rgba(255,230,120,0.22)");
+    ctx.strokeStyle = "#ffc93c";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(sel.x, sel.y + 15, 17, 6, 0, 0, TAU); ctx.stroke();
+  }
+
+  for (const t of state.towers) {
+    if (t === state.moving) {
+      // 집어 든 고양이 자리 표시
+      ctx.strokeStyle = "#ff9f43";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(t.c * TILE + 3, t.r * TILE + 3, TILE - 6, TILE - 6);
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.4;
+    }
+    drawCat(ctx, t.x, t.y, catSize(t.level), t.type.look, { ...catPose(t), level: t.level });
+    drawCatExtras(t);
+    ctx.globalAlpha = 1;
+  }
+
+  for (const e of state.enemies) {
+    if (e.slowMul < 1) {
+      // 낮잠 오라에 걸려 느려진 적: 발밑에 파란 웅덩이
+      ctx.fillStyle = "rgba(110,150,255,0.4)";
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + 10, 13, 4, 0, 0, TAU); ctx.fill();
+    }
+    drawEnemy(e);
+  }
+
+  for (const p of state.projectiles) {
+    if (p.kind === "lob") {
+      ctx.fillStyle = "rgba(0,0,0,0.15)";
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 6, 2.5, 0, 0, TAU); ctx.fill();
+      drawYarn(p.x, p.y - p.z, 7, p.type.projColor);
+    } else if (p.type.shot === "dart") {
+      // 빠르게 날아가는 보라빛 발톱 자국
+      const dx = p.dirX || 0, dy = p.dirY || 0;
+      ctx.strokeStyle = p.type.projColor;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(p.x - dx * 16, p.y - dy * 16); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, TAU); ctx.fill();
+    } else {
+      drawYarn(p.x, p.y, 5, p.type.projColor);
+    }
+  }
+
+  for (const f of state.effects) {
+    if (f.kind === "ring") {
+      const k = 1 - f.life / f.max;
+      ctx.strokeStyle = f.color;
+      ctx.globalAlpha = 1 - k;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + 0.6 * k), 0, TAU); ctx.stroke();
+    } else {
+      ctx.globalAlpha = Math.min(1, f.life * 2);
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8b5e3c";
+      ctx.fillText(f.text, f.x, f.y);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawEnemy(e) {
+  let barY = e.y - 20, barW = 28;
+  if (e.def.boss) {
+    drawRobot(e);
+    barY = e.y - 36; barW = 56;
+  } else if (e.def.flying) {
+    // 비둘기: 땅에 그림자, 위아래로 둥실 + 날갯짓
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + 14, 9, 3, 0, 0, TAU); ctx.fill();
+    drawPigeon(e.x, e.y - 6 + Math.sin(e.age * 6) * 3, e.age);
+    barY = e.y - 26;
+  } else if (e.def.emoji === "🐹") {
+    // 햄스터 볼: 투명한 공 안의 햄스터, 공 무늬가 굴러감
+    drawEmoji(e.def.emoji, e.x, e.y, 20);
+    ctx.fillStyle = "rgba(190,225,255,0.35)";
+    ctx.strokeStyle = "rgba(120,170,220,0.9)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(e.x, e.y, 16, 0, TAU); ctx.fill(); ctx.stroke();
+    const roll = e.dist / 16;
+    ctx.strokeStyle = "rgba(120,170,220,0.6)";
+    ctx.beginPath(); ctx.arc(e.x, e.y, 16, roll, roll + 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(e.x, e.y, 16, roll + Math.PI, roll + Math.PI + 0.9); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.beginPath(); ctx.ellipse(e.x - 6, e.y - 8, 4, 2.5, -0.6, 0, TAU); ctx.fill();
+    barY = e.y - 24;
+  } else {
+    drawEmoji(e.def.emoji, e.x, e.y, 26);
+  }
+  const ratio = Math.max(e.hp, 0) / e.maxHp;
+  ctx.fillStyle = "#555";
+  ctx.fillRect(e.x - barW / 2, barY, barW, e.def.boss ? 6 : 4);
+  ctx.fillStyle = ratio > 0.5 ? "#4caf50" : ratio > 0.25 ? "#ffb300" : "#e53935";
+  ctx.fillRect(e.x - barW / 2, barY, barW * ratio, e.def.boss ? 6 : 4);
+}
+
+// 회색 비둘기 (오른쪽을 보고 날갯짓). 🕊️ 이모지는 하얘서 바닥에 묻혀 직접 그림
+function drawPigeon(x, y, age) {
+  const flap = Math.sin(age * 16); // -1 ~ 1
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "#5d6577";
+  // 꼬리
+  ctx.fillStyle = "#6f7789";
+  ctx.beginPath(); ctx.moveTo(-9, -1); ctx.lineTo(-17, -4); ctx.lineTo(-17, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // 뒤쪽 날개
+  ctx.fillStyle = "#8f98ab";
+  ctx.beginPath(); ctx.ellipse(-2, -3 - flap * 5, 9, 4, -0.5 - flap * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
+  // 몸통
+  ctx.fillStyle = "#b9c0cd";
+  ctx.beginPath(); ctx.ellipse(0, 1, 11, 7, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  // 머리와 무지갯빛 목
+  ctx.fillStyle = "#8a93a8";
+  ctx.beginPath(); ctx.arc(9, -5, 5.5, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#5fbf96";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(9, -5, 5.5, 1.6, 2.6); ctx.stroke();
+  ctx.strokeStyle = "#9b7fd1";
+  ctx.beginPath(); ctx.arc(9, -5, 5.5, 2.6, 3.4); ctx.stroke();
+  // 부리와 눈
+  ctx.fillStyle = "#f0a35e";
+  ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(18, -4.5); ctx.lineTo(14, -3.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(10.5, -6.5, 2, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#222";
+  ctx.beginPath(); ctx.arc(11, -6.5, 1.1, 0, TAU); ctx.fill();
+  // 앞쪽 날개
+  ctx.fillStyle = "#a3abbd";
+  ctx.strokeStyle = "#5d6577";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(-1, -2 + flap * 6, 9, 4, 0.4 + flap * 0.6, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// 보스 로봇청소기: 동그란 몸통, 화난 눈, 깜빡이는 불빛, 빙글 도는 솔. 흡입 모드엔 소용돌이
+function drawRobot(e) {
+  const { x, y } = e;
+  const next = e.path[Math.min(e.seg + 1, e.path.length - 1)];
+  const ang = Math.atan2(next.y - y, next.x - x); // 진행 방향
+
+  if (e.vacuumOn) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-e.age * 6);
+    ctx.strokeStyle = "rgba(90,170,255,0.6)";
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.rotate(TAU / 3);
+      ctx.beginPath(); ctx.arc(0, 0, VACUUM_RADIUS - k * 12, 0, 1.6); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "rgba(0,0,0,0.18)";
+  ctx.beginPath(); ctx.ellipse(x, y + 18, 24, 6, 0, 0, TAU); ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, y);
+  // 앞쪽 양옆 솔
+  for (const side of [-1, 1]) {
+    const bx = Math.cos(ang) * 18 - Math.sin(ang) * side * 14;
+    const by = Math.sin(ang) * 18 + Math.cos(ang) * side * 14;
+    ctx.strokeStyle = "#8a929c";
+    ctx.lineWidth = 1.5;
+    for (let k = 0; k < 3; k++) {
+      const a = e.age * 15 * side + (k * TAU) / 3;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a) * 8, by + Math.sin(a) * 8); ctx.stroke();
+    }
+  }
+  // 몸통
+  ctx.fillStyle = "#dfe3e8";
+  ctx.strokeStyle = "#7d8691";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 24, 0, TAU); ctx.fill(); ctx.stroke();
+  // 앞 범퍼
+  ctx.strokeStyle = "#4d5560";
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(0, 0, 22, ang - 1.1, ang + 1.1); ctx.stroke();
+  // 윗판
+  ctx.fillStyle = "#f4f6f8";
+  ctx.strokeStyle = "#b3bac3";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, -2, 15, 0, TAU); ctx.fill(); ctx.stroke();
+  // 화난 눈과 눈썹
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = "#2b2f36";
+    ctx.beginPath(); ctx.ellipse(side * 6, -2, 2.6, 3.4, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#2b2f36";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(side * 10, -9); ctx.lineTo(side * 3, -6); ctx.stroke();
+  }
+  // 불빛: 흡입 중엔 파랑, 평소엔 빨강 깜빡
+  const on = e.vacuumOn || Math.floor(e.age * 3) % 2 === 0;
+  ctx.fillStyle = e.vacuumOn ? "#4aa8ff" : on ? "#ff4d4d" : "#7a2a2a";
+  ctx.beginPath(); ctx.arc(0, 8, 2.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+// 고양이 주변 장식: 뚱냥 Zzz, 페르시안 반짝이, 응원받는 고양이 별
+function drawCatExtras(t) {
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const base = ctx.globalAlpha;
+  if (t.type.motion === "nap") {
+    for (let k = 0; k < 3; k++) {
+      const f = (animTime * 0.5 + k / 3 + t.phase) % 1;
+      ctx.globalAlpha = base * (1 - f);
+      ctx.fillStyle = "#6b7aa1";
+      ctx.font = `bold ${9 + f * 6}px sans-serif`;
+      ctx.fillText("z", t.x + 10 + f * 8, t.y - 16 - f * 16);
+    }
+  } else if (t.type.motion === "sway") {
+    for (let k = 0; k < 2; k++) {
+      const ang = animTime * 2 + k * Math.PI + t.phase;
+      ctx.globalAlpha = base * (0.6 + 0.4 * Math.sin(animTime * 5 + k));
+      ctx.fillStyle = "#f5b700";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("✦", t.x + Math.cos(ang) * 19, t.y - 4 + Math.sin(ang) * 12);
+    }
+  } else if (t.buff > 1) {
+    ctx.fillStyle = "#f5b700";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("★", t.x + 13, t.y - 18 + Math.sin(animTime * 4 + t.phase) * 1.5);
+  }
+  ctx.globalAlpha = base;
+
+  // 레벨 배지
+  if (t.level > 1) {
+    const bx = t.x - 14, by = t.y + 13;
+    ctx.fillStyle = t.level >= MAX_LEVEL ? "#7c5cff" : "#e0533d";
+    ctx.beginPath(); ctx.arc(bx, by, 6, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText(String(t.level), bx, by + 0.5);
+  }
+}
+
+function catSize(level) {
+  return 36 + (level - 1) * 2; // 강화할수록 조금씩 커짐
+}
+
+// 동글동글한 고양이. 40px 기준 좌표로 그린 뒤 size에 맞게 키움. facing=1이면 오른쪽을 봄.
+// pose: lift(뜀) squash(납작/길쭉) tilt(기울기) paw(앞발 펀치) armsUp(앞발 들기) eyes(open/blink/sleepy)
+//       level(2: 방울 목걸이, 3: 방울 목걸이 + 망토)
+function drawCat(g, x, y, size, look, pose = {}) {
+  const {
+    facing = 1, lift = 0, eyes = "open", tailWag = 0,
+    paw = 0, armsUp = 0, squash = 1, tilt = 0, level = 1,
+  } = pose;
+  const s = size / 40;
+  const bw = look.chub ? 14 : 11;     // 몸통 가로 반지름
+  const bh = look.chub ? 9.5 : 8;     // 몸통 세로 반지름
+  const hw = look.chub ? 15.5 : 14;   // 머리 가로 반지름
+  const lineColor = look.line;
+  g.save();
+
+  // 그림자
+  g.fillStyle = "rgba(0,0,0,0.15)";
+  g.beginPath(); g.ellipse(x, y + 16 * s, (bw + 1) * s, 3.5 * s, 0, 0, TAU); g.fill();
+
+  // 발밑을 기준으로 뛰기·기울기·찌그러짐 적용
+  g.translate(x, y + 16 * s - lift * s);
+  g.scale(facing, 1);
+  g.rotate(tilt);
+  g.scale(s * (2 - squash), s * squash);
+  g.translate(0, -16);
+  g.lineJoin = "round";
+  g.lineCap = "round";
+
+  // 꼬리 (등 뒤): 테두리색 굵은 선 위에 몸 색 선을 겹쳐 그림
+  g.beginPath(); g.moveTo(-bw + 3, 11); g.quadraticCurveTo(-bw - 9, 10, -bw - 6, -1 + tailWag);
+  g.lineWidth = 5.5; g.strokeStyle = lineColor; g.stroke();
+  g.lineWidth = 3.2; g.strokeStyle = look.body; g.stroke();
+
+  // Lv.3 망토 (몸 뒤)
+  if (level >= 3) {
+    g.fillStyle = "#7c5cff";
+    g.strokeStyle = "#4b3bb0";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(-7, 0); g.lineTo(7, 0);
+    g.quadraticCurveTo(bw + 4, 10, bw + 2, 17 + tailWag * 0.3);
+    g.lineTo(-bw - 3, 17 - tailWag * 0.3);
+    g.quadraticCurveTo(-bw - 4, 9, -7, 0);
+    g.closePath(); g.fill(); g.stroke();
+  }
+
+  g.lineWidth = 1.6;
+  g.strokeStyle = lineColor;
+
+  // 몸통, 배, 무늬
+  g.fillStyle = look.body;
+  g.beginPath(); g.ellipse(0, 9, bw, bh, 0, 0, TAU); g.fill();
+  if (look.bodyPatches) fillPatches(g, look.bodyPatches, () => g.ellipse(0, 9, bw, bh, 0, 0, TAU));
+  g.fillStyle = look.belly;
+  g.beginPath(); g.ellipse(1.5, 11, bw * 0.5, bh * 0.56, 0, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(0, 9, bw, bh, 0, 0, TAU); g.stroke();
+
+  // 복슬복슬한 볼털 (페르시안)
+  if (look.fluffy) {
+    g.fillStyle = look.body;
+    for (const side of [-1, 1]) {
+      for (const [fx, fy] of [[13.5, -2], [12.5, 3], [9.5, 6.5]]) {
+        g.beginPath(); g.arc(side * fx, fy, 3.6, 0, TAU); g.fill(); g.stroke();
+      }
+    }
+  }
+
+  // 귀 (머리보다 먼저 그려서 밑동이 가려지게)
+  for (const side of [-1, 1]) {
+    g.fillStyle = look.body;
+    g.beginPath(); g.moveTo(side * (hw - 1.5), -7); g.lineTo(side * (hw - 3), -21); g.lineTo(side * 2, -14); g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = look.ear;
+    g.beginPath(); g.moveTo(side * (hw - 3.5), -9); g.lineTo(side * (hw - 4.2), -17.5); g.lineTo(side * 4.5, -13.5); g.closePath();
+    g.fill();
+  }
+
+  // 머리
+  const headPath = () => g.ellipse(0, -4, hw, 11.5, 0, 0, TAU);
+  g.fillStyle = look.body;
+  g.beginPath(); headPath(); g.fill();
+  if (look.headPatches) fillPatches(g, look.headPatches, headPath);
+  g.strokeStyle = lineColor;
+  g.lineWidth = 1.6;
+  g.beginPath(); headPath(); g.stroke();
+
+  // 이마 줄무늬
+  if (look.stripe) {
+    g.strokeStyle = look.stripe;
+    g.lineWidth = 1.8;
+    for (const dx of [-3, 0, 3]) {
+      g.beginPath(); g.moveTo(dx, -14.5); g.lineTo(dx, -11); g.stroke();
+    }
+  }
+
+  // 왕관 (페르시안)
+  if (look.crown) {
+    g.fillStyle = "#ffd34d";
+    g.strokeStyle = "#c9962b";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(-5, -13.5); g.lineTo(-5.5, -19); g.lineTo(-2.5, -16.5); g.lineTo(0, -21);
+    g.lineTo(2.5, -16.5); g.lineTo(5.5, -19); g.lineTo(5, -13.5); g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = "#ff6b8a";
+    g.beginPath(); g.arc(0, -15.5, 1.2, 0, TAU); g.fill();
+  }
+
+  // 볼터치
+  g.fillStyle = "rgba(255,120,150,0.45)";
+  for (const side of [-1, 1]) {
+    g.beginPath(); g.ellipse(side * 8.5 + 1, 0.5, 3, 2, 0, 0, TAU); g.fill();
+  }
+
+  // 눈: open(동그란 눈) / blink(^ ^) / sleepy(꾸벅꾸벅 감은 눈)
+  for (const side of [-1, 1]) {
+    const ex = side * 5 + 1, ey = -4;
+    if (eyes !== "open") {
+      g.strokeStyle = look.lid || lineColor;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      if (eyes === "blink") g.arc(ex, ey + 1.5, 2.4, 1.15 * Math.PI, 1.85 * Math.PI);
+      else g.arc(ex, ey - 1, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
+      g.stroke();
+      continue;
+    }
+    g.fillStyle = look.eye;
+    g.beginPath(); g.ellipse(ex, ey, 2.8, 3.4, 0, 0, TAU); g.fill();
+    if (look.pupil) {
+      g.fillStyle = look.pupil;
+      g.beginPath(); g.ellipse(ex + 0.4, ey + 0.2, 1.5, 2.6, 0, 0, TAU); g.fill();
+    }
+    g.fillStyle = "#fff";
+    g.beginPath(); g.arc(ex + 1, ey - 1.3, 1, 0, TAU); g.fill();
+  }
+
+  // 코와 ω 입
+  const mouthColor = look.mouth || lineColor;
+  g.fillStyle = "#ff8fa3";
+  g.beginPath(); g.moveTo(-0.3, -0.5); g.lineTo(2.3, -0.5); g.lineTo(1, 1); g.closePath(); g.fill();
+  g.strokeStyle = mouthColor;
+  g.lineWidth = 1.2;
+  g.beginPath(); g.arc(-0.8, 1.2, 1.8, 0, Math.PI); g.stroke();
+  g.beginPath(); g.arc(2.8, 1.2, 1.8, 0, Math.PI); g.stroke();
+
+  // 수염
+  g.save();
+  g.globalAlpha *= 0.6;
+  for (const side of [-1, 1]) {
+    g.beginPath(); g.moveTo(side * 10 + 1, 1); g.lineTo(side * 16 + 1, -0.5); g.stroke();
+    g.beginPath(); g.moveTo(side * 10 + 1, 3); g.lineTo(side * 16 + 1, 4); g.stroke();
+  }
+  g.restore();
+
+  // Lv.2+ 빨간 목걸이와 금방울
+  if (level >= 2) {
+    g.strokeStyle = "#e0533d";
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-8, 6); g.quadraticCurveTo(1, 10.5, 10, 6); g.stroke();
+    g.fillStyle = "#ffcf3f";
+    g.strokeStyle = "#b8860b";
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(1, 10, 2.6, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(1, 10.5); g.lineTo(1, 12.3); g.stroke();
+  }
+
+  // 앞발: paw면 앞쪽 발로 펀치, armsUp이면 두 발을 머리 옆으로 번쩍
+  g.strokeStyle = lineColor;
+  g.lineWidth = 1.6;
+  g.fillStyle = look.body;
+  const pawSpots = [[-4, 16], [5, 16]];
+  for (let i = 0; i < 2; i++) {
+    let [px, py] = pawSpots[i];
+    let grow = 0;
+    if (armsUp) { px *= 1 + armsUp * 1.2; py -= armsUp * 28; }
+    if (i === 1 && paw) { px += paw * 11; py -= paw * 9; grow = paw * 1.3; }
+    g.beginPath(); g.ellipse(px, py, 3.2 + grow, 2.4 + grow, 0, 0, TAU); g.fill(); g.stroke();
+  }
+
+  // 펀치 효과선
+  if (paw > 0.4) {
+    g.strokeStyle = `rgba(255,255,255,${paw})`;
+    g.lineWidth = 1.5;
+    for (const dy of [-3, 0, 3]) {
+      g.beginPath(); g.moveTo(21, 6 + dy); g.lineTo(26, 5 + dy * 1.4); g.stroke();
+    }
+  }
+
+  g.restore();
+}
+
+// 몸이나 머리 모양 안에만 무늬를 칠함
+function fillPatches(g, patches, shapePath) {
+  g.save();
+  g.beginPath(); shapePath(); g.clip();
+  for (const p of patches) {
+    g.fillStyle = p.color;
+    g.beginPath(); g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+
+function drawRange(x, y, range, color) {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "rgba(255,255,255,0.7)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x, y, range, 0, TAU); ctx.fill(); ctx.stroke();
+}
+
+function updateHUD() {
+  hpEl.textContent = state.hp;
+  churuEl.textContent = state.churu;
+  waveEl.textContent = `${state.waveIndex} / ${WAVES.length}`;
+  startBtn.disabled = state.waveActive || state.over || state.waveIndex >= WAVES.length;
+  for (const [key, btn] of Object.entries(shopButtons)) {
+    btn.classList.toggle("selected", key === state.selected);
+    btn.classList.toggle("poor", state.churu < TOWER_TYPES[key].cost);
+  }
+  updateCatInfo();
+}
+
+// ===== 선택한 고양이 정보 카드 =====
+const catInfoEl = document.getElementById("catInfo");
+const infoNameEl = document.getElementById("infoName");
+const infoLevelEl = document.getElementById("infoLevel");
+const infoStatsEl = document.getElementById("infoStats");
+const upgradeBtn = document.getElementById("upgradeBtn");
+const moveBtn = document.getElementById("moveBtn");
+let lastStatsHtml = "";
+
+// [이름, 값을 구하는 함수] 목록. 강화 전·후 값을 나란히 보여줌
+function statRows(t) {
+  const fmt = (v) => String(Math.round(v));
+  const rows = {
+    attack: [
+      ["공격력", (u) => fmt(stat(u, "damage"))],
+      ["사거리", (u) => fmt(stat(u, "range"))],
+      ["공격 간격", (u) => stat(u, "cooldown").toFixed(2) + "초"],
+    ],
+    slow: [
+      ["파동 피해", (u) => fmt(stat(u, "damage"))],
+      ["감속", (u) => fmt(stat(u, "slow") * 100) + "%"],
+      ["사거리", (u) => fmt(stat(u, "range"))],
+    ],
+    buff: [
+      ["응원", (u) => "+" + fmt((stat(u, "buff") - 1) * 100) + "%"],
+      ["사거리", (u) => fmt(stat(u, "range"))],
+    ],
+  }[t.type.role];
+  if (t.type.splash) rows.push(["폭발 범위", (u) => fmt(stat(u, "splash"))]);
+  return rows;
+}
+
+function updateCatInfo() {
+  const t = state.inspect;
+  catInfoEl.classList.toggle("hidden", !t);
+  if (!t) return;
+  const maxed = t.level >= MAX_LEVEL;
+  infoNameEl.textContent = t.type.name;
+  infoLevelEl.textContent = `Lv.${t.level}${maxed ? " (최대)" : ""}`;
+
+  const next = { type: t.type, level: t.level + 1 };
+  let html = statRows(t).map(([label, f]) => {
+    const now = f(t);
+    const after = maxed ? "" : f(next);
+    const value = !after || after === now ? now : `${now} → <span class="next">${after}</span>`;
+    return `<tr><td>${label}</td><td>${value}</td></tr>`;
+  }).join("");
+  if (t.buff > 1) html += `<tr class="note"><td colspan="2">★ 페르시안 응원 중 (공격력 ×${t.buff.toFixed(1)})</td></tr>`;
+  if (html !== lastStatsHtml) {
+    infoStatsEl.innerHTML = html;
+    lastStatsHtml = html;
+  }
+
+  if (maxed) {
+    upgradeBtn.textContent = "최대 레벨이에요";
+    upgradeBtn.disabled = true;
+  } else {
+    const cost = upgradeCost(t);
+    upgradeBtn.textContent = `⬆ 강화 Lv.${t.level + 1}  🍬${cost}`;
+    upgradeBtn.disabled = state.over || state.churu < cost;
+  }
+  moveBtn.textContent = state.moving === t ? "옮길 빈 칸을 클릭하세요" : "↔ 옮기기";
+}
+
+upgradeBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect); });
+moveBtn.addEventListener("click", (ev) => {
+  ev.currentTarget.blur();
+  state.moving = state.moving ? null : state.inspect;
+});
+
+// ===== 입력 =====
+function cellFromEvent(ev) {
+  // 테두리 두께를 빼야 클릭 위치와 칸이 정확히 맞음
+  const rect = canvas.getBoundingClientRect();
+  const x = (ev.clientX - rect.left - canvas.clientLeft) * (canvas.width / canvas.clientWidth);
+  const y = (ev.clientY - rect.top - canvas.clientTop) * (canvas.height / canvas.clientHeight);
+  return { c: Math.floor(x / TILE), r: Math.floor(y / TILE) };
+}
+
+canvas.addEventListener("mousemove", (ev) => {
+  state.hover = cellFromEvent(ev);
+  canvas.style.cursor = state.moving ? "grabbing" : "pointer";
+});
+canvas.addEventListener("mouseleave", () => { state.hover = null; });
+// 터치(아이패드)에는 마우스 올리기가 없으니, 탭한 뒤 미리보기가 남지 않게 지움
+canvas.addEventListener("pointerup", (ev) => {
+  if (ev.pointerType !== "mouse") setTimeout(() => { state.hover = null; }, 0);
+});
+canvas.addEventListener("click", (ev) => {
+  if (state.over) return;
+  const { c, r } = cellFromEvent(ev);
+  const clicked = towerAt(c, r);
+  if (state.moving) {
+    // 옮기는 중: 같은 고양이 클릭 = 취소, 다른 고양이 = 그 고양이 선택, 빈 칸 = 옮기기
+    if (clicked === state.moving) state.moving = null;
+    else if (clicked) { state.moving = null; state.inspect = clicked; }
+    else if (canPlace(c, r)) moveTower(state.moving, c, r);
+    return;
+  }
+  if (clicked) {
+    // 놓인 고양이 클릭 = 선택(정보 카드), 한 번 더 클릭 = 선택 해제
+    state.inspect = clicked === state.inspect ? null : clicked;
+  } else {
+    state.inspect = null;
+    placeTower(c, r);
+  }
+});
+canvas.addEventListener("contextmenu", (ev) => { ev.preventDefault(); cancelSelection(); });
+
+function cancelSelection() {
+  if (state.moving) state.moving = null;
+  else state.inspect = null;
+}
+startBtn.addEventListener("click", startWave);
+document.getElementById("restartBtn").addEventListener("click", resetGame);
+
+const towerKeys = Object.keys(TOWER_TYPES);
+window.addEventListener("keydown", (ev) => {
+  const idx = Number(ev.key) - 1;
+  if (idx >= 0 && idx < towerKeys.length) {
+    state.selected = towerKeys[idx];
+    state.moving = null;
+    state.inspect = null;
+  }
+  if (ev.code === "Space") { ev.preventDefault(); startWave(); }
+  if (ev.key === "Escape") cancelSelection();
+  if (ev.key === "u" || ev.key === "U") upgradeTower(state.inspect);
+  if ((ev.key === "m" || ev.key === "M") && state.inspect) state.moving = state.moving ? null : state.inspect;
+});
+
+// ===== 메인 루프 =====
+let lastTime = performance.now();
+let animTime = 0; // 고양이 숨쉬기·깜빡임용 시간 (게임이 끝나도 계속 흐름)
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05); // 탭 전환 등으로 시간이 튀는 것 방지
+  lastTime = now;
+  animTime += dt;
+  update(dt);
+  draw();
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+// 아이패드 홈 화면 아이콘: 치즈냥 그림으로 만들어 넣음
+(function addHomeScreenIcon() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 180;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fdf6ec";
+  g.fillRect(0, 0, 180, 180);
+  drawCat(g, 90, 84, 150, TOWER_TYPES.cheese.look);
+  const link = document.createElement("link");
+  link.rel = "apple-touch-icon";
+  link.href = c.toDataURL("image/png");
+  document.head.appendChild(link);
+})();
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
