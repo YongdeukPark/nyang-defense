@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="냥냥 디펜스">
   <meta name="theme-color" content="#fdf6ec">
   <title>냥냥 디펜스</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <style>
 * { box-sizing: border-box; }
 
@@ -59,6 +61,17 @@ button { font: inherit; cursor: pointer; }
 .stat .ico { width: 26px; height: 26px; }
 .actions { display: flex; gap: 8px; }
 
+#pauseBtn, #speedBtn {
+  width: 40px; height: 40px;
+  border: 2px solid #e6d3b8;
+  border-radius: 50%;
+  background: #fff;
+  color: #8b5e3c;
+  font-weight: bold;
+  font-size: 15px;
+}
+#pauseBtn.on, #speedBtn.on { border-color: #f5a623; background: #fff1d6; }
+#starTotal { font-size: 15px; color: #c48a00; }
 #helpBtn {
   width: 40px; height: 40px;
   border: 2px solid #e6d3b8;
@@ -115,7 +128,7 @@ button { font: inherit; cursor: pointer; }
 /* ===== 아래 줄: 고양이 상점 ===== */
 #shop {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 6px;
 }
 .shop-item {
@@ -130,12 +143,19 @@ button { font: inherit; cursor: pointer; }
   color: inherit;
   text-align: left;
 }
-.shop-item .icon { width: 44px; height: 44px; flex-shrink: 0; }
+.shop-item .icon { width: 38px; height: 38px; flex-shrink: 0; }
 .shop-item .info { min-width: 0; font-size: 12px; line-height: 1.35; }
 .shop-item .name { font-size: 13px; font-weight: bold; }
 .shop-item .cost { white-space: nowrap; font-weight: bold; color: #c46f00; }
 .shop-item .cost .ico { width: 18px; height: 18px; }
-.shop-item .desc { display: block; color: #7a6a58; font-size: 11px; }
+.shop-item .desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #7a6a58;
+  font-size: 11px;
+}
 .shop-item .air {
   padding: 0 4px;
   border-radius: 4px;
@@ -152,7 +172,7 @@ button { font: inherit; cursor: pointer; }
 #catInfo {
   position: absolute;
   z-index: 5;
-  width: 250px;
+  width: 270px;
   padding: 8px 10px 10px;
   border: 2px solid #ffc93c;
   border-radius: 12px;
@@ -160,6 +180,42 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 4px 14px rgba(90, 60, 20, 0.25);
 }
 #catInfo.hidden { display: none; }
+#branchRow { display: flex; gap: 6px; margin-bottom: 6px; }
+#branchRow.hidden { display: none; }
+#branchA, #branchB {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: #7c5cff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1.25;
+}
+#branchA:disabled, #branchB:disabled { background: #c9c2e8; }
+#branchA .ico, #branchB .ico { width: 16px; height: 16px; }
+#infoStats .branch { width: 100%; color: #6a4fd8; }
+
+/* 츄르 폭탄 버튼: 맵 왼쪽 아래 구석 */
+#bombBtn {
+  position: absolute;
+  left: 10px; bottom: 10px;
+  z-index: 4;
+  width: 56px; height: 56px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #ff8a3d;
+  box-shadow: 0 2px 8px rgba(90, 40, 0, 0.35);
+  font-size: 24px;
+  line-height: 1;
+}
+#bombBtn.armed { background: #e5484d; animation: bombPulse 0.6s infinite alternate; }
+#bombBtn:disabled { background: #b9a99a; }
+#bombBtn:disabled #bombIcon { opacity: 0.45; }
+#bombCd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+@keyframes bombPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
 .cat-title { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 #infoLevel { color: #e08a00; font-weight: bold; }
 #closeInfoBtn {
@@ -174,7 +230,7 @@ button { font: inherit; cursor: pointer; }
 #infoStats .next { color: #2e9d4f; font-weight: bold; }
 #infoStats .note { color: #c48a00; }
 .info-buttons { display: flex; gap: 6px; }
-#upgradeBtn, #moveBtn {
+#upgradeBtn, #moveBtn, #sellBtn {
   height: 44px;
   border: none;
   border-radius: 8px;
@@ -184,12 +240,13 @@ button { font: inherit; cursor: pointer; }
 #upgradeBtn { flex: 1; background: #4caf50; color: #fff; font-size: 14px; }
 #upgradeBtn .ico { width: 20px; height: 20px; }
 #upgradeBtn:disabled { background: #ccc; cursor: default; }
-#moveBtn { padding: 0 12px; background: #e6d3b8; color: #4a3b2c; font-size: 13px; }
+#moveBtn, #sellBtn { padding: 0 10px; background: #e6d3b8; color: #4a3b2c; font-size: 13px; }
 
 /* ===== 팝업 (도움말, 승리/패배) ===== */
 .overlay {
   position: fixed;
   inset: 0;
+  z-index: 50; /* 맵 위 버튼(츄르 폭탄·고양이 카드)보다 위에 */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -252,7 +309,7 @@ kbd {
   #topbar h1 { font-size: 16px; }
   .stats { gap: 8px; }
   .stat { font-size: 14px; }
-  #shop { grid-template-columns: repeat(5, 150px); overflow-x: auto; }
+  #shop { grid-template-columns: repeat(8, 150px); overflow-x: auto; }
   #topbar h1 { display: none; }
   #topbar { flex-wrap: wrap; row-gap: 6px; }
   .stats { margin-left: 0; }
@@ -271,20 +328,64 @@ kbd {
   .stat { font-size: 14px; }
   .stat .ico { width: 22px; height: 22px; }
   .actions { margin-left: auto; gap: 6px; }
-  #helpBtn, #soundBtn { width: 34px; height: 34px; font-size: 15px; }
+  #helpBtn, #soundBtn, #pauseBtn, #speedBtn { width: 34px; height: 34px; font-size: 14px; }
   #mapBtn, #startBtn { height: 34px; font-size: 13px; }
   #shop { grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 4px; overflow: visible; }
-  .shop-item { min-height: 0; padding: 2px 4px; gap: 4px; }
-  .shop-item .icon { width: 34px; height: 34px; }
-  .shop-item .desc { display: none; }
+  .shop-item { min-height: 0; padding: 1px 4px; gap: 4px; }
+  .shop-item .icon { width: 28px; height: 28px; }
+  .shop-item .desc, .shop-item .air { display: none; }
+  .shop-item .info { font-size: 11px; line-height: 1.2; }
+  #bombBtn { width: 42px; height: 42px; font-size: 18px; left: 6px; bottom: 6px; }
+  /* 고양이 카드: 작게 (맵이 낮아서) */
+  #catInfo { width: 220px; padding: 5px 8px 7px; }
+  .cat-title { font-size: 13px; }
+  #closeInfoBtn { width: 30px; height: 30px; font-size: 15px; }
+  #infoStats { font-size: 11px; margin: 0 0 5px; }
+  #branchA, #branchB { min-height: 36px; font-size: 12px; }
+  #upgradeBtn, #moveBtn, #sellBtn { height: 36px; font-size: 12px; }
 }
 
-/* 휴대폰 세로 모드: 아래 남는 공간에 고양이 5마리를 세로로 모두 보이게 (옆으로 밀 필요 없음) */
-@media (orientation: portrait) and (max-width: 500px) {
-  #shop { grid-template-columns: 1fr; overflow: visible; gap: 4px; }
-  .shop-item { min-height: 54px; }
-  .shop-item .icon { width: 40px; height: 40px; }
+/* 휴대폰 가로인데 더 낮을 때(사파리 주소창이 보일 때): 고양이 8마리가 다 들어가게 상점 칸을 더 작게 */
+@media (orientation: landscape) and (max-height: 350px) {
+  #shop { gap: 3px; }
+  .shop-item { padding: 0 4px; }
+  .shop-item .icon { width: 24px; height: 24px; }
 }
+
+/* 휴대폰 세로 모드: 아래 남는 공간에 고양이 8마리를 세로로 모두 보이게 (옆으로 밀 필요 없음) */
+@media (orientation: portrait) and (max-width: 500px) {
+  #shop { grid-template-columns: 1fr 1fr; overflow: visible; gap: 4px; }
+  .shop-item { min-height: 54px; }
+  .shop-item .icon { width: 34px; height: 34px; }
+  #bombBtn { width: 42px; height: 42px; font-size: 18px; left: 6px; bottom: 6px; }
+  .actions { gap: 5px; }
+  #helpBtn, #soundBtn, #pauseBtn, #speedBtn { width: 34px; height: 34px; font-size: 14px; }
+  #mapBtn, #startBtn { height: 34px; padding: 0 8px; font-size: 13px; }
+  /* 고양이 카드: 맵 아래 상점 자리에 맵 너비로 (맵을 가리지 않게) */
+  #catInfo { width: 100%; box-sizing: border-box; }
+}
+#sellBtn { background: #f3d9c4; }
+#sellBtn.armed { background: #e8684a; color: #fff; }
+#sellBtn .ico { width: 18px; height: 18px; }
+
+/* 소리 설정 팝업의 켜기/끄기 버튼 */
+.overlay .box button.toggle { background: #e6d3b8; color: #4a3b2c; }
+.overlay .box button.toggle.on { background: #4caf50; color: #fff; }
+
+/* 아이패드 세로: 남는 높이를 써서 상점을 4열 2줄로 (글자가 덜 잘림) */
+@media (orientation: portrait) and (min-width: 501px) {
+  #shop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 시작 화면 */
+#startOverlay { background: #fdf6ec; }
+.overlay .box.start { width: 520px; background: #fffaf2; box-shadow: 0 6px 24px rgba(90, 60, 20, 0.18); }
+#startCats { display: block; width: 100%; height: auto; }
+.box.start h2 { margin: 4px 0 8px; font-size: 30px; color: #8b5e3c; }
+#giftTo { margin: 0 0 4px; font-size: 18px; font-weight: bold; color: #e0533d; }
+#giftMessage { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #6b5a48; white-space: pre-line; }
+#giftTo.hidden, #giftMessage.hidden { display: none; }
+.overlay .box #playBtn { font-size: 20px; padding: 14px; }
 </style>
 </head>
 <body>
@@ -298,8 +399,10 @@ kbd {
       </div>
       <div class="actions">
         <button id="mapBtn" aria-label="스테이지 고르기">🗺️ <span id="mapName"></span></button>
-        <button id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="soundBtn" aria-label="소리 설정">🔊</button>
         <button id="helpBtn" aria-label="하는 법">?</button>
+        <button id="pauseBtn" aria-label="일시정지">⏸</button>
+        <button id="speedBtn" aria-label="빠르기">1×</button>
         <button id="startBtn">웨이브 시작 ▶</button>
       </div>
     </header>
@@ -307,15 +410,21 @@ kbd {
     <!-- 맵. 놓인 고양이를 누르면 그 고양이 옆에 작은 정보 카드가 뜸 -->
     <div id="board">
       <canvas id="game" width="800" height="480"></canvas>
+      <button id="bombBtn" aria-label="츄르 폭탄"><span id="bombIcon">💣</span><span id="bombCd"></span></button>
       <div id="catInfo" class="hidden">
         <div class="cat-title">
           <b id="infoName"></b> <span id="infoLevel"></span>
           <button id="closeInfoBtn" aria-label="닫기">✕</button>
         </div>
         <div id="infoStats"></div>
+        <div id="branchRow" class="hidden">
+          <button id="branchA"></button>
+          <button id="branchB"></button>
+        </div>
         <div class="info-buttons">
           <button id="upgradeBtn"></button>
           <button id="moveBtn"></button>
+          <button id="sellBtn"></button>
         </div>
       </div>
     </div>
@@ -324,27 +433,55 @@ kbd {
     <div id="shop"></div>
   </div>
 
+  <!-- 시작 화면 (첫 터치로 소리도 켜짐) -->
+  <div id="startOverlay" class="overlay">
+    <div class="box start">
+      <canvas id="startCats" width="640" height="200"></canvas>
+      <h2>냥냥 디펜스</h2>
+      <p id="giftTo" class="hidden"></p>
+      <p id="giftMessage" class="hidden"></p>
+      <button id="playBtn">시작하기 ▶</button>
+    </div>
+  </div>
+
   <div id="helpOverlay" class="overlay hidden">
     <div class="box help">
       <h2>🐱 하는 법</h2>
       <ul>
         <li>아래에서 고양이를 고르고, 맵의 빈 바닥을 누르면 배치돼요.</li>
-        <li>놓인 고양이를 누르면 강화할 수 있어요. 다시 누르면 닫혀요.</li>
+        <li>놓인 고양이를 누르면 강화하거나 팔 수 있어요. 팔면 쓴 츄르의 70%를 돌려받아요. (두 번 눌러야 팔려요)</li>
+        <li>Lv.2에서 Lv.3으로 강화할 때는 두 갈래 중 하나를 골라요. (예: 치즈냥 → 연사냥 / 묵직냥)</li>
+        <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
+        <li>🛡️ 방패 쥐는 털뭉치·발톱에 덜 아파요. 삼색냥 폭발·뚱냥 파동·레이저는 그대로예요.</li>
+        <li>🪳💥 분열 바퀴는 잡으면 작은 바퀴벌레 둘로 나뉘어요. 👻 숨는 쥐는 숨은 동안 검은냥만 볼 수 있어요.</li>
+        <li>❄️ 얼음냥은 적을 얼리고, 🔴 레이저냥은 적을 뒤로 끌어당겨요. 🎀 지지는 한 번에 두 마리를 공격해요.</li>
+        <li>어려움 5를 깨면 ♾️ 무한 모드가 열려요. 몇 웨이브까지 버틸 수 있을까요?</li>
+        <li>⏸ 일시정지 중에도 고양이를 놓고 강화할 수 있어요. 1× 버튼을 누르면 2배속이 돼요.</li>
+        <li>스테이지를 깨면 남은 참치캔에 따라 별을 받아요. ⭐⭐⭐ 8개 이상, ⭐⭐ 4개 이상, ⭐ 그 밖.</li>
         <li>고양이를 꾹 누른 채 다른 칸으로 끌면 옮겨져요. (무료)</li>
         <li>쥐들이 <img class="ico tuna-ico" alt="참치캔"> 참치캔을 모두 가져가면 져요. 적을 잡으면 <img class="ico churu-ico" alt="츄르"> 츄르를 받아요.</li>
         <li>🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.</li>
-        <li>5·10웨이브엔 보스 로봇청소기가 털뭉치를 빨아들여요. 검은냥·뚱냥이 효과적이에요.</li>
+        <li>5·10웨이브엔 보스 로봇청소기가 털뭉치를 빨아들여요. 검은냥·지지·뚱냥이 효과적이에요.</li>
         <li>🗺️ 버튼으로 스테이지를 고를 수 있어요. 쉬움(정원) 5개 → 보통(거실) 5개 → 어려움(부엌) 5개, 깨면 다음 스테이지가 열려요.</li>
-        <li>🔊 버튼으로 음악과 효과음을 켜고 끌 수 있어요.</li>
-        <li>키보드: <kbd>1</kbd>~<kbd>5</kbd> 고양이 선택, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>Esc</kbd> 취소</li>
+        <li>🔊 버튼으로 배경음악과 효과음을 따로 켜고 끌 수 있어요.</li>
+        <li>키보드: <kbd>1</kbd>~<kbd>8</kbd> 고양이 선택, <kbd>B</kbd> 츄르 폭탄, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>P</kbd> 일시정지, <kbd>F</kbd> 2배속, <kbd>Esc</kbd> 취소</li>
       </ul>
       <button id="helpCloseBtn">알겠어요</button>
     </div>
   </div>
 
+  <div id="soundOverlay" class="overlay hidden">
+    <div class="box">
+      <h2>🔊 소리</h2>
+      <button id="musicToggle" class="toggle"></button>
+      <button id="sfxToggle" class="toggle"></button>
+      <button id="soundCloseBtn" class="secondary">닫기</button>
+    </div>
+  </div>
+
   <div id="mapOverlay" class="overlay hidden">
     <div class="box maps">
-      <h2>🗺️ 스테이지 고르기</h2>
+      <h2>🗺️ 스테이지 고르기 <span id="starTotal"></span></h2>
       <p id="mapNote">스테이지를 깨면 다음 스테이지가 열려요. 고르면 처음부터 다시 시작해요.</p>
       <div id="mapList"></div>
       <button id="mapCloseBtn" class="secondary">닫기</button>
@@ -369,7 +506,10 @@ kbd {
 // 아이패드는 화면을 한 번 만져야 소리가 나므로, 첫 터치·클릭·키 입력 때 켬
 const Sound = (() => {
   let ac = null, master, musicGain, sfxGain, noiseBuf;
-  let on = localStorage.getItem("nyang-sound") !== "off";
+  // 배경음악·효과음을 따로 켜고 끔 (예전 "nyang-sound" 하나짜리 설정이 꺼져 있었으면 둘 다 끔)
+  const oldOff = localStorage.getItem("nyang-sound") === "off";
+  let musicOn = (localStorage.getItem("nyang-music") ?? (oldOff ? "off" : "on")) === "on";
+  let sfxOn = (localStorage.getItem("nyang-sfx") ?? (oldOff ? "off" : "on")) === "on";
   let musicTimer = null, nextTime = 0, step = 0;
   const lastAt = {}; // 같은 효과음이 한꺼번에 수십 번 겹치지 않게
 
@@ -381,10 +521,10 @@ const Sound = (() => {
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* 무시 */ }
       ac = new AC();
       master = ac.createGain();
-      master.gain.value = on ? 1 : 0;
+      master.gain.value = 1;
       master.connect(ac.destination);
       musicGain = ac.createGain();
-      musicGain.gain.value = 0.13;
+      musicGain.gain.value = 0.065; // 효과음이 잘 들리도록 배경음악은 작게
       musicGain.connect(master);
       sfxGain = ac.createGain();
       sfxGain.gain.value = 0.45;
@@ -394,7 +534,7 @@ const Sound = (() => {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ac.state !== "running") ac.resume();
-    if (on && !musicTimer) startMusic();
+    if (musicOn && !musicTimer) startMusic();
   }
   for (const evName of ["pointerdown", "touchend", "click", "keydown"]) {
     window.addEventListener(evName, init, true);
@@ -403,7 +543,7 @@ const Sound = (() => {
   document.addEventListener("visibilitychange", () => {
     if (!ac) return;
     if (document.hidden) ac.suspend();
-    else if (on) ac.resume();
+    else ac.resume();
   });
 
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -440,36 +580,41 @@ const Sound = (() => {
   }
 
   // 야옹: 톱니파를 목소리처럼 걸러서, 음높이를 올렸다 내림
-  function meow(pitch) {
-    const t0 = ac.currentTime;
+  // 야옹: 톱니파를 목소리처럼 걸러서, 음높이를 올렸다 내림
+  // delay초 뒤에, len배 길이로 (len이 작을수록 짧고 귀여운 "먀")
+  function meow(pitch, delay = 0, len = 1) {
+    const t0 = ac.currentTime + delay;
     const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
     o.type = "sawtooth";
     o.frequency.setValueAtTime(520 * pitch, t0);
-    o.frequency.linearRampToValueAtTime(860 * pitch, t0 + 0.12);
-    o.frequency.exponentialRampToValueAtTime(430 * pitch, t0 + 0.42);
+    o.frequency.linearRampToValueAtTime(860 * pitch, t0 + 0.12 * len);
+    o.frequency.exponentialRampToValueAtTime(430 * pitch, t0 + 0.42 * len);
     f.type = "bandpass";
     f.Q.value = 4;
     f.frequency.setValueAtTime(900, t0);
-    f.frequency.linearRampToValueAtTime(2200, t0 + 0.12);
-    f.frequency.exponentialRampToValueAtTime(800, t0 + 0.42);
+    f.frequency.linearRampToValueAtTime(2200, t0 + 0.12 * len);
+    f.frequency.exponentialRampToValueAtTime(800, t0 + 0.42 * len);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.05 * len);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45 * len);
     o.connect(f); f.connect(g); g.connect(sfxGain);
     o.start(t0);
-    o.stop(t0 + 0.47);
+    o.stop(t0 + 0.47 * len);
   }
+
 
   function notes(list, { type = "square", gap = 0.09, dur = 0.14, vol = 0.18 } = {}) {
     list.forEach((n, i) => { if (n) tone({ type, f: midi(n), at: ac.currentTime + i * gap, dur, vol }); });
   }
 
-  const MEOW_PITCH = { cheese: 1, black: 1.15, calico: 1.05, chubby: 0.75, persian: 1.3 };
+  const MEOW_PITCH = { cheese: 1, black: 1.15, calico: 1.05, chubby: 0.75, persian: 1.3, ice: 1.4, laser: 1.1, jiji: 1.25 };
   // 이름: [최소 간격(초), 소리]
   const SFX = {
     meow: [0, (kind) => meow(MEOW_PITCH[kind] || 1)],
     move: [0.05, () => tone({ type: "sine", f: 500, f2: 900, dur: 0.1, vol: 0.25 })],
     upgrade: [0, () => notes([72, 76, 79, 84], { gap: 0.07, dur: 0.16 })],
+    laser: [0.12, () => tone({ type: "sine", f: 1700, f2: 2600, dur: 0.12, vol: 0.06 })],
+    sell: [0, () => notes([88, 93], { type: "triangle", gap: 0.07, dur: 0.15, vol: 0.25 })],
     shot: [0.07, (kind) => {
       if (kind === "dart") tone({ type: "triangle", f: 1500, f2: 500, dur: 0.07, vol: 0.12 });
       else if (kind === "lob") tone({ type: "sine", f: 280, f2: 620, dur: 0.16, vol: 0.18 });
@@ -487,16 +632,25 @@ const Sound = (() => {
     slurp: [0.15, () => noise({ dur: 0.2, vol: 0.18, from: 300, to: 3000, type: "bandpass" })],
     leak: [0.1, () => tone({ type: "square", f: 330, f2: 110, dur: 0.3, vol: 0.12 })],
     wave: [0, () => notes([67, 72], { gap: 0.12, dur: 0.2 })],
-    clear: [0, () => notes([72, 76, 79, 76, 84], { gap: 0.08, dur: 0.18, type: "triangle", vol: 0.3 })],
+    // 웨이브 클리어: 딩동 + 짧고 높은 "먀옹"
+    clear: [0, () => {
+      notes([72, 76, 79, 76, 84], { gap: 0.08, dur: 0.18, type: "triangle", vol: 0.3 });
+      meow(1.35, 0.45, 0.7);
+    }],
     boss: [0, () => {
       for (let i = 0; i < 3; i++) tone({ type: "square", f: 520, f2: 380, at: ac.currentTime + i * 0.35, dur: 0.3, vol: 0.14 });
     }],
-    win: [0, () => notes([72, 76, 79, 84, null, 79, 84], { gap: 0.13, dur: 0.25, type: "triangle", vol: 0.35 })],
+    // 스테이지 클리어: 축하 멜로디 + 신난 "야옹~ 먀!"
+    win: [0, () => {
+      notes([72, 76, 79, 84, null, 79, 84], { gap: 0.13, dur: 0.25, type: "triangle", vol: 0.35 });
+      meow(1.2, 1.0, 1.1);
+      meow(1.5, 1.6, 0.6);
+    }],
     lose: [0, () => notes([72, 69, 65, 60], { gap: 0.22, dur: 0.35, type: "triangle", vol: 0.3 })],
   };
 
   function play(name, arg) {
-    if (!ac || !on || ac.state !== "running") return;
+    if (!ac || !sfxOn || ac.state !== "running") return;
     const [minGap, fn] = SFX[name];
     const now = ac.currentTime;
     if (minGap && now - (lastAt[name] || -1) < minGap) return;
@@ -546,64 +700,107 @@ const Sound = (() => {
     musicTimer = null;
   }
 
-  function toggle() {
-    on = !on;
-    localStorage.setItem("nyang-sound", on ? "on" : "off");
+  function toggleMusic() {
+    musicOn = !musicOn;
+    localStorage.setItem("nyang-music", musicOn ? "on" : "off");
     if (ac) {
-      master.gain.setValueAtTime(on ? 1 : 0, ac.currentTime);
-      if (on) init();
+      if (musicOn) init();
       else stopMusic();
     }
-    return on;
+    return musicOn;
   }
 
-  return { play, toggle, isOn: () => on };
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    localStorage.setItem("nyang-sfx", sfxOn ? "on" : "off");
+    return sfxOn;
+  }
+
+  return { play, toggleMusic, toggleSfx, musicOn: () => musicOn, sfxOn: () => sfxOn };
 })();
 </script>
   <script>
 "use strict";
 
+// ===== 선물 메시지 =====
+// 시작 화면에 보여 줄 받는 분 이름과 메시지. 비워 두면("") 안 보임
+const GIFT = {
+  to: "",
+  message: "",
+};
+
 // ===== 설정 =====
 const TILE = 40;
 const COLS = 20;
 const ROWS = 12;
-const START_CHURU = 150;
+const START_CHURU = 180;
 const START_HP = 10;
 const WAVE_CLEAR_BONUS = 30;
-const WAVE_HP_GROWTH = 0.3; // 웨이브마다 적 체력 +30%
+const WAVE_HP_GROWTH = 0.45; // 웨이브마다 적 체력 +45% (뒤로 갈수록 강화가 꼭 필요)
 const EMOJI_FONT = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
 const TAU = Math.PI * 2;
 
 // 스테이지: 쉬움(정원) 5개 → 보통(거실) 5개 → 어려움(부엌) 5개. 앞 스테이지를 깨야 다음이 열림
 // waypoints: 적이 지나가는 길(격자 좌표). 첫 점은 화면 왼쪽 밖 쥐구멍, 마지막 점은 참치캔
-// hpMul: 적 체력 배율. 맵 모양마다 막기 쉬운 정도가 달라서, 자동 플레이로 재어 보고
-//        쉬움 1 → 어려움 5로 갈수록 조금씩 빡빡해지게 맞춤
+// hpMul: 적 체력 배율. 자동 플레이로 재어서, 강화 없이 고양이만 늘리면 지고
+//        강화하면 이기도록 맞춤 (뒤 스테이지일수록 여유가 적음)
 const THEMES = {
-  easy: { level: "쉬움", emoji: "🌼", floor: "#cfe8a9", floor2: "#c5e09c", grid: "rgba(70, 120, 40, 0.10)", path: "#d9b27c", flowers: true },
-  normal: { level: "보통", emoji: "🛋️", floor: "#f3e3c3", grid: "rgba(139, 94, 60, 0.12)", path: "#c98b5a" },
-  hard: { level: "어려움", emoji: "🍳", floor: "#f7f3ea", floor2: "#e8e1d2", grid: "rgba(120, 110, 90, 0.10)", path: "#8fb8d8" },
+  easy: { level: "쉬움", emoji: "🌼" },
+  normal: { level: "보통", emoji: "🛋️" },
+  hard: { level: "어려움", emoji: "🍳" },
+};
+// 스테이지마다 다른 바닥 모양 (구간별 5개씩, 순서대로 1~5번 스테이지)
+const STYLES = {
+  easy: [
+    { title: "봄 정원", a: "#cfe8a9", b: "#c5e09c", path: "#d9b27c", deco: "flowers" },
+    { title: "여름 정원", a: "#a9d98a", b: "#9ed07e", path: "#d2a56c", deco: "clover" },
+    { title: "가을 정원", a: "#e3d8a0", b: "#d9cc90", path: "#c99a66", deco: "leaves" },
+    { title: "비 온 뒤 정원", a: "#b9dcb4", b: "#afd3aa", path: "#b99a78", deco: "puddles" },
+    { title: "벚꽃 정원", a: "#d8eab5", b: "#cee2a9", path: "#e0bc90", deco: "petals" },
+  ],
+  normal: [
+    { title: "햇살 거실", a: "#ecd3a8", b: "#d6b78a", path: "#c0574b", edge: "#f2d28b", deco: "sun" },
+    { title: "원목 거실", a: "#cfa274", b: "#b58658", path: "#3f7cac", edge: "#f5e6c8", deco: "toys" },
+    { title: "아늑한 거실", a: "#dfbd94", b: "#c7a177", path: "#5c9e6e", edge: "#f0e3c0", deco: "cushions" },
+    { title: "밤의 거실", a: "#b39580", b: "#9a7c68", path: "#7b5ea7", edge: "#e9d8ff", deco: "moon" },
+    { title: "파티 거실", a: "#e8c89f", b: "#d1ad80", path: "#e08a3c", edge: "#fff0c8", deco: "confetti" },
+  ],
+  hard: [
+    { title: "하얀 부엌", a: "#f7f3ea", b: "#e8e1d2", path: "#8fb8d8", edge: "#b8d3e8", deco: "crumbs" },
+    { title: "민트 부엌", a: "#e4f4ee", b: "#cfe9df", path: "#e59a8c", edge: "#f5c6bc", deco: "drops" },
+    { title: "바둑판 부엌", a: "#f6f6f6", b: "#cfcfd6", path: "#e2b34a", edge: "#f4d996", deco: "crumbs" },
+    { title: "테라코타 부엌", a: "#f1d2bd", b: "#e4bca2", path: "#6f9e8c", edge: "#aacdbf", deco: "cheese" },
+    { title: "한밤의 부엌", a: "#cfd6e6", b: "#bcc5da", path: "#d0605e", edge: "#f0a19f", deco: "drops" },
+  ],
 };
 const STAGES = [
-  ["easy", 0.75, [[-1, 2], [15, 2], [15, 5], [3, 5], [3, 8], [17, 8], [17, 10], [19, 10]]],
-  ["easy", 0.45, [[-1, 6], [2, 6], [2, 1], [17, 1], [17, 4], [5, 4], [5, 9], [19, 9]]],
-  ["easy", 0.75, [[-1, 1], [17, 1], [17, 4], [2, 4], [2, 7], [17, 7], [17, 10], [19, 10]]],
-  ["easy", 0.85, [[-1, 5], [3, 5], [3, 1], [8, 1], [8, 10], [12, 10], [12, 1], [16, 1], [16, 6], [19, 6]]],
-  ["easy", 1.0, [[-1, 10], [4, 10], [4, 2], [9, 2], [9, 9], [14, 9], [14, 2], [18, 2], [18, 6], [19, 6]]],
-  ["normal", 0.65, [[-1, 10], [8, 10], [8, 6], [3, 6], [3, 1], [15, 1], [15, 8], [19, 8]]],
-  ["normal", 0.8, [[-1, 1], [6, 1], [6, 6], [2, 6], [2, 10], [12, 10], [12, 4], [19, 4]]],
-  ["normal", 0.95, [[-1, 9], [4, 9], [4, 2], [10, 2], [10, 9], [15, 9], [15, 3], [19, 3]]],
-  ["normal", 1.1, [[-1, 2], [5, 2], [5, 8], [11, 8], [11, 3], [16, 3], [16, 9], [19, 9]]],
+  ["easy", 1.1, [[-1, 2], [15, 2], [15, 5], [3, 5], [3, 8], [17, 8], [17, 10], [19, 10]]],
+  ["easy", 1.4, [[-1, 6], [2, 6], [2, 1], [17, 1], [17, 4], [5, 4], [5, 9], [19, 9]]],
+  ["easy", 1.05, [[-1, 1], [17, 1], [17, 4], [2, 4], [2, 7], [17, 7], [17, 10], [19, 10]]],
+  ["easy", 1.1, [[-1, 5], [3, 5], [3, 1], [8, 1], [8, 10], [12, 10], [12, 1], [16, 1], [16, 6], [19, 6]]],
+  ["easy", 1.1, [[-1, 10], [4, 10], [4, 2], [9, 2], [9, 9], [14, 9], [14, 2], [18, 2], [18, 6], [19, 6]]],
+  ["normal", 1.15, [[-1, 10], [8, 10], [8, 6], [3, 6], [3, 1], [15, 1], [15, 8], [19, 8]]],
+  ["normal", 1, [[-1, 1], [6, 1], [6, 6], [2, 6], [2, 10], [12, 10], [12, 4], [19, 4]]],
+  ["normal", 1.15, [[-1, 9], [4, 9], [4, 2], [10, 2], [10, 9], [15, 9], [15, 3], [19, 3]]],
+  ["normal", 1, [[-1, 2], [5, 2], [5, 8], [11, 8], [11, 3], [16, 3], [16, 9], [19, 9]]],
   ["normal", 1.05, [[-1, 5], [4, 5], [4, 1], [9, 1], [9, 10], [14, 10], [14, 5], [19, 5]]],
-  ["hard", 0.75, [[-1, 6], [7, 6], [7, 2], [13, 2], [13, 9], [19, 9]]],
-  ["hard", 0.9, [[-1, 9], [6, 9], [6, 3], [14, 3], [14, 7], [19, 7]]],
-  ["hard", 1.15, [[-1, 3], [5, 3], [5, 8], [13, 8], [13, 3], [19, 3]]],
-  ["hard", 1.4, [[-1, 2], [9, 2], [9, 9], [19, 9]]],
-  ["hard", 1.4, [[-1, 4], [10, 4], [10, 8], [19, 8]]],
+  ["hard", 1.2, [[-1, 6], [7, 6], [7, 2], [13, 2], [13, 9], [19, 9]]],
+  ["hard", 1, [[-1, 9], [6, 9], [6, 3], [14, 3], [14, 7], [19, 7]]],
+  ["hard", 1.05, [[-1, 3], [5, 3], [5, 8], [13, 8], [13, 3], [19, 3]]],
+  ["hard", 0.9, [[-1, 2], [9, 2], [9, 9], [19, 9]]],
+  ["hard", 1, [[-1, 4], [10, 4], [10, 8], [19, 8]]],
 ];
 const MAPS = STAGES.map(([tier, hpMul, waypoints], i) => ({
-  ...THEMES[tier], tier, hpMul, waypoints, num: (i % 5) + 1,
+  ...THEMES[tier], tier, hpMul, waypoints, num: (i % 5) + 1, seed: i + 1,
+  style: STYLES[tier][i % 5],
   name: `${THEMES[tier].level} ${(i % 5) + 1}`,
 }));
+const STAGE_COUNT = MAPS.length; // 별·클리어를 세는 일반 스테이지 수
+MAPS.push({
+  level: "무한", emoji: "♾️", tier: "normal", endless: true, hpMul: 1, num: 1, seed: 99, name: "무한 모드",
+  waypoints: [[-1, 2], [6, 2], [6, 9], [12, 9], [12, 2], [17, 2], [17, 8], [19, 8]],
+  style: { title: "별밤 다락방", a: "#a8939c", b: "#8f7a84", path: "#3f5f8f", edge: "#cfe0ff", deco: "moon" },
+});
 
 // role:   attack(투사체 공격) / slow(주변 적 감속) / buff(주변 고양이 공격력 강화)
 // motion: 고양이별 모션 (catPose 참고)
@@ -616,13 +813,10 @@ const TOWER_TYPES = {
     look: { body: "#ffb35c", line: "#b9672a", stripe: "#e8863a", belly: "#fff1dc", ear: "#ffb8c2", eye: "#3b2a20" },
   },
   black: {
-    name: "검은냥", desc: "폴짝 뛰며 장거리 저격",
-    role: "attack", motion: "pounce", shot: "dart", antiAir: true,
+    name: "검은냥", desc: "장거리 저격 · 숨는 쥐도 보임",
+    role: "attack", motion: "pounce", shot: "dart", antiAir: true, seesHidden: true,
     cost: 100, range: 180, damage: 60, cooldown: 1.2, projSpeed: 800, projColor: "#8e7cc3",
-    look: {
-      body: "#4a4560", line: "#24212e", belly: "#625c7c", ear: "#ff9fb0", eye: "#ffd84d", pupil: "#24212e",
-      lid: "#ffd84d", mouth: "#ffd6de",
-    },
+    look: { body: "#4a4560", line: "#24212e", belly: "#625c7c", ear: "#ff9fb0", eye: "#ffd84d", pupil: "#24212e" },
   },
   calico: {
     name: "삼색냥", desc: "실뭉치 던지기 (범위 피해)",
@@ -652,39 +846,123 @@ const TOWER_TYPES = {
       fluffy: true, crown: true,
     },
   },
+  ice: {
+    name: "얼음냥", desc: "얼음 발톱: 맞은 적을 잠깐 꽁꽁",
+    role: "attack", motion: "punch", shot: "ice",
+    cost: 90, range: 110, damage: 8, cooldown: 1.0, freeze: 0.8, projSpeed: 480, projColor: "#7fd0ff",
+    look: { body: "#eef7ff", line: "#7fa7c9", stripe: "#bfe0ff", belly: "#ffffff", ear: "#ffc6d6", eye: "#3a8fd6", pupil: "#1d3d5c" },
+  },
+  laser: {
+    name: "레이저냥", desc: "빨간 점으로 적을 뒤로 끌어당김",
+    role: "laser", motion: "point",
+    cost: 120, range: 130, damage: 10, cooldown: 2.5, pull: 55, projColor: "#ff3b3b",
+    look: {
+      body: "#f6ead8", line: "#9b7a5a", belly: "#fffaf2", ear: "#6b4a36", eye: "#4aa3e6", pupil: "#1f3550",
+      headPatches: [{ x: 0, y: -2, rx: 9, ry: 7, color: "#7a5640" }],
+    },
+  },
+  // 지지: 실제로 키우는 턱시도 고양이. 까만 몸에 하얀 가슴·입가, 이마의 하얀 줄, 빨간 나비넥타이
+  jiji: {
+    name: "지지", desc: "양발 냥펀치: 한 번에 2마리 공격",
+    role: "attack", motion: "punch", shot: "dart", antiAir: true, multi: 2,
+    cost: 110, range: 120, damage: 16, cooldown: 0.7, projSpeed: 600, projColor: "#e5484d",
+    look: {
+      body: "#2e2c36", line: "#141318", belly: "#ffffff", ear: "#ff9fb0", eye: "#b8e05a", pupil: "#141318",
+      lid: "#b8e05a", mouth: "#ffd6de", bowtie: "#e5484d",
+      headPatches: [{ x: 1, y: 3.5, rx: 7.5, ry: 5, color: "#ffffff" }, { x: 1, y: -9, rx: 1.6, ry: 5, color: "#ffffff" }],
+    },
+  },
+};
+
+// 강화 갈림길: Lv.3으로 올릴 때 a/b 중 하나를 고름
+// mods: 곱하기(damage·cooldown·splash·freeze·pull), rangeAdd·buffAdd 더하기, slowSet 고정,
+//       multi(한 번에 공격하는 적 수), income(웨이브 클리어마다 츄르), freezeSplash(주변도 얼림)
+const BRANCHES = {
+  cheese: {
+    a: { name: "연사냥", desc: "공격 속도 ×2", mods: { cooldown: 0.5 } },
+    b: { name: "묵직냥", desc: "공격력 ×2, 사거리 +25", mods: { damage: 2, rangeAdd: 25 } },
+  },
+  black: {
+    a: { name: "저격냥", desc: "공격력 ×1.6, 사거리 +50", mods: { damage: 1.6, rangeAdd: 50 } },
+    b: { name: "쌍발냥", desc: "한 번에 2마리 공격", mods: { multi: 2 } },
+  },
+  calico: {
+    a: { name: "대폭발냥", desc: "폭발 범위 ×1.5, 공격력 ×1.3", mods: { splash: 1.5, damage: 1.3 } },
+    b: { name: "속사냥", desc: "공격 속도 ×1.8", mods: { cooldown: 0.55 } },
+  },
+  chubby: {
+    a: { name: "꿀잠냥", desc: "감속 75%, 사거리 +20", mods: { slowSet: 0.75, rangeAdd: 20 } },
+    b: { name: "코골이폭탄", desc: "파동 피해 ×3", mods: { damage: 3 } },
+  },
+  persian: {
+    a: { name: "응원단장", desc: "응원 +40%p, 사거리 +30", mods: { buffAdd: 0.4, rangeAdd: 30 } },
+    b: { name: "부자냥", desc: "웨이브 깰 때마다 츄르 +30", mods: { income: 30 } },
+  },
+  ice: {
+    a: { name: "꽁꽁냥", desc: "얼리는 시간 ×2", mods: { freeze: 2 } },
+    b: { name: "눈보라냥", desc: "맞은 적 주변도 함께 얼림", mods: { freezeSplash: 50 } },
+  },
+  laser: {
+    a: { name: "강력 레이저", desc: "끌어당기기 ×1.8", mods: { pull: 1.8 } },
+    b: { name: "빠른 레이저", desc: "레이저 간격 ×0.5", mods: { cooldown: 0.5 } },
+  },
+  jiji: {
+    a: { name: "꾹꾹이 지지", desc: "공격력 ×1.8", mods: { damage: 1.8 } },
+    b: { name: "우다다 지지", desc: "한 번에 3마리, 공격 속도 ×1.25", mods: { multi: 3, cooldown: 0.8 } },
+  },
 };
 
 // bite: 참치캔에 도착하면 빼앗는 개수
-// flying: 길을 무시하고 쥐구멍에서 참치캔으로 곧장 날아옴. antiAir 고양이(치즈냥·검은냥)만 공격 가능
-// boss:   로봇청소기. 4초마다 1.5초 동안 흡입 모드 → 근처 털뭉치·실뭉치를 빨아들임 (검은냥 발톱은 못 빨아들임)
+// flying: 길을 무시하고 쥐구멍에서 참치캔으로 곧장 날아옴. antiAir 고양이(치즈냥·검은냥·지지)만 공격 가능
+// armor:  털뭉치·발톱 같은 한 마리 공격은 이만큼 덜 아픔 (폭발·파동·레이저·츄르 폭탄은 그대로)
+// split:  잡히면 작은 바퀴벌레 여러 마리로 나뉨
+// ghost:  3초마다 1.2초씩 숨음. 숨은 동안은 검은냥만 노릴 수 있음 (범위 공격은 맞음)
+// boss:   로봇청소기. 4초마다 1.5초 동안 흡입 모드 → 근처 털뭉치·실뭉치를 빨아들임 (검은냥·지지 발톱은 못 빨아들임)
 const ENEMY_TYPES = {
   mouse: { name: "생쥐", emoji: "🐭", hp: 40, speed: 60, reward: 5, bite: 1 },
   roach: { name: "바퀴벌레", emoji: "🪳", hp: 20, speed: 120, reward: 4, bite: 1 },
   hamster: { name: "햄스터 볼", emoji: "🐹", hp: 160, speed: 38, reward: 10, bite: 2 },
   pigeon: { name: "비둘기", emoji: "🕊️", hp: 35, speed: 75, reward: 6, bite: 1, flying: true },
   robot: { name: "로봇청소기", hp: 600, speed: 28, reward: 60, bite: 5, boss: true },
+  shield: { name: "방패 쥐", emoji: "🐭", hp: 90, speed: 50, reward: 7, bite: 1, armor: 0.6 },
+  splitter: { name: "분열 바퀴", emoji: "🪳", hp: 70, speed: 80, reward: 3, bite: 1, split: 2 },
+  ghost: { name: "숨는 쥐", emoji: "🐁", hp: 60, speed: 70, reward: 6, bite: 1, ghost: true },
 };
 const VACUUM_RADIUS = 55;
 
 // 각 웨이브는 순서대로 나오는 무리들의 목록. 5·10웨이브는 보스 웨이브
 const WAVES = [
   [{ type: "mouse", count: 8, interval: 1.0 }],
-  [{ type: "mouse", count: 12, interval: 0.8 }],
-  [{ type: "roach", count: 12, interval: 0.6 }],
-  [{ type: "mouse", count: 10, interval: 0.8 }, { type: "hamster", count: 3, interval: 1.5 }],
-  [{ type: "mouse", count: 8, interval: 0.7 }, { type: "robot", count: 1, interval: 2 }, { type: "roach", count: 10, interval: 0.5 }],
-  [{ type: "pigeon", count: 8, interval: 1.0 }, { type: "mouse", count: 12, interval: 0.6 }],
-  [{ type: "hamster", count: 6, interval: 1.2 }, { type: "roach", count: 15, interval: 0.4 }],
-  [{ type: "pigeon", count: 12, interval: 0.7 }, { type: "hamster", count: 6, interval: 1.0 }],
+  [{ type: "mouse", count: 8, interval: 0.9 }, { type: "roach", count: 6, interval: 0.7 }],
+  [{ type: "shield", count: 4, interval: 1.2 }, { type: "mouse", count: 6, interval: 0.8 }],
+  [{ type: "mouse", count: 10, interval: 0.7 }, { type: "hamster", count: 3, interval: 1.5 }, { type: "ghost", count: 5, interval: 1.0 }],
+  [{ type: "mouse", count: 8, interval: 0.7 }, { type: "robot", count: 1, interval: 2 }, { type: "roach", count: 10, interval: 0.5 }, { type: "splitter", count: 4, interval: 1.0 }],
+  [{ type: "pigeon", count: 8, interval: 1.0 }, { type: "shield", count: 8, interval: 0.8 }, { type: "mouse", count: 10, interval: 0.6 }],
+  [{ type: "hamster", count: 6, interval: 1.2 }, { type: "splitter", count: 8, interval: 0.8 }, { type: "ghost", count: 6, interval: 0.8 }],
+  [{ type: "pigeon", count: 12, interval: 0.7 }, { type: "shield", count: 10, interval: 0.6 }, { type: "hamster", count: 5, interval: 1.0 }],
   [
     { type: "mouse", count: 15, interval: 0.4 }, { type: "pigeon", count: 10, interval: 0.5 },
-    { type: "roach", count: 15, interval: 0.3 }, { type: "hamster", count: 6, interval: 0.8 },
+    { type: "splitter", count: 8, interval: 0.6 }, { type: "ghost", count: 8, interval: 0.6 }, { type: "hamster", count: 6, interval: 0.8 },
   ],
   [
     { type: "hamster", count: 8, interval: 0.8 }, { type: "robot", count: 2, interval: 6 },
-    { type: "pigeon", count: 12, interval: 0.5 }, { type: "mouse", count: 15, interval: 0.4 },
+    { type: "pigeon", count: 12, interval: 0.5 }, { type: "shield", count: 12, interval: 0.5 }, { type: "ghost", count: 8, interval: 0.6 },
   ],
 ];
+
+// 무한 모드: 10웨이브 뒤로는 웨이브마다 적이 늘어나고, 5웨이브마다 로봇청소기가 더 나옴
+function waveDef(i) {
+  if (i < WAVES.length) return WAVES[i];
+  const k = i - WAVES.length + 1;
+  const pool = ["mouse", "shield", "splitter", "ghost", "pigeon", "hamster", "roach"];
+  const wave = [];
+  for (let j = 0; j < 4; j++) {
+    const type = pool[(k + j * 2) % pool.length];
+    wave.push({ type, count: 8 + k * 2, interval: Math.max(0.25, 0.6 - k * 0.02) });
+  }
+  if (k % 5 === 0) wave.splice(1, 0, { type: "robot", count: 2 + Math.floor(k / 5), interval: 4 });
+  return wave;
+}
 
 // ===== 길 계산 =====
 function pathCellsOf(waypoints) {
@@ -706,43 +984,214 @@ function pathCellsOf(waypoints) {
 }
 
 // 바닥·길은 맵을 고를 때 한 번만 그려 두고 매 프레임 복사
+// 장식(꽃·장난감·부스러기 등)은 바닥 그림일 뿐이라 그 위에도 고양이를 놓을 수 있음
+function seededRandom(seed) {
+  let x = seed * 2654435761 % 4294967296;
+  return () => {
+    x = (x * 1664525 + 1013904223) % 4294967296;
+    return x / 4294967296;
+  };
+}
+
 function drawMapBackground(g, map, cells) {
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      g.fillStyle = map.floor2 && (r + c) % 2 ? map.floor2 : map.floor;
-      g.fillRect(c * TILE, r * TILE, TILE, TILE);
+  const st = map.style, rnd = seededRandom(map.seed);
+  const W = COLS * TILE, H = ROWS * TILE;
+  const isPath = (c, r) => cells.has(c + "," + r);
+  const free = []; // 길이 아닌 칸 (장식 자리)
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!isPath(c, r)) free.push([c, r]);
+  const spot = () => {
+    const [c, r] = free[Math.floor(rnd() * free.length)];
+    return [c * TILE + 6 + rnd() * 28, r * TILE + 6 + rnd() * 28];
+  };
+  const dot = (x, y, rad, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); };
+
+  // ----- 바닥 -----
+  if (map.tier === "easy") {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        g.fillStyle = (r + c) % 2 ? st.b : st.a;
+        g.fillRect(c * TILE, r * TILE, TILE, TILE);
+      }
+    }
+    g.strokeStyle = "rgba(60, 110, 40, 0.35)"; // 풀잎
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 160; i++) {
+      const [x, y] = spot();
+      g.beginPath(); g.moveTo(x - 3, y - 4); g.lineTo(x, y + 2); g.lineTo(x + 3, y - 4); g.stroke();
+    }
+  } else if (map.tier === "normal") {
+    // 마룻바닥: 반 칸 높이의 널빤지, 이음새는 줄마다 엇갈리게
+    const ph = TILE / 2;
+    for (let row = 0; row < H / ph; row++) {
+      let x = -rnd() * 120;
+      while (x < W) {
+        const len = 90 + rnd() * 90;
+        g.fillStyle = rnd() < 0.5 ? st.a : mixColor(st.a, st.b, 0.35);
+        g.fillRect(x, row * ph, len, ph);
+        g.strokeStyle = "rgba(90, 60, 30, 0.10)"; // 나뭇결
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x + 6, row * ph + ph * (0.3 + rnd() * 0.4)); g.lineTo(x + len - 6, row * ph + ph * (0.3 + rnd() * 0.4)); g.stroke();
+        g.fillStyle = st.b;
+        g.fillRect(x + len - 1, row * ph, 2, ph);
+        x += len;
+      }
+      g.fillStyle = st.b;
+      g.fillRect(0, row * ph + ph - 1, W, 1.5);
+    }
+  } else {
+    // 타일: 바둑판 + 줄눈
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        g.fillStyle = (r + c) % 2 ? st.b : st.a;
+        g.fillRect(c * TILE, r * TILE, TILE, TILE);
+      }
+    }
+    g.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    g.lineWidth = 2;
+    for (let c = 0; c <= COLS; c++) { g.beginPath(); g.moveTo(c * TILE, 0); g.lineTo(c * TILE, H); g.stroke(); }
+    for (let r = 0; r <= ROWS; r++) { g.beginPath(); g.moveTo(0, r * TILE); g.lineTo(W, r * TILE); g.stroke(); }
+  }
+
+  // ----- 바닥 장식 -----
+  const deco = st.deco;
+  if (deco === "flowers" || deco === "petals") {
+    const colors = deco === "petals" ? ["#ffc4d6", "#ffb0c8", "#ffe0ea"] : ["#ff8fab", "#ffd166", "#ffffff", "#c3a6ff"];
+    for (let i = 0; i < (deco === "petals" ? 70 : 30); i++) {
+      const [x, y] = spot();
+      g.fillStyle = colors[i % colors.length];
+      if (deco === "petals") {
+        g.beginPath(); g.ellipse(x, y, 4, 2.2, rnd() * TAU, 0, TAU); g.fill();
+      } else {
+        for (let k = 0; k < 5; k++) dot(x + Math.cos((k * TAU) / 5) * 3, y + Math.sin((k * TAU) / 5) * 3, 2.4, colors[i % colors.length]);
+        dot(x, y, 1.8, "#f4a300");
+      }
+    }
+  } else if (deco === "clover") {
+    for (let i = 0; i < 40; i++) {
+      const [x, y] = spot();
+      for (let k = 0; k < 3; k++) dot(x + Math.cos((k * TAU) / 3) * 3, y + Math.sin((k * TAU) / 3) * 3, 3, "#5fae4e");
+    }
+  } else if (deco === "leaves") {
+    const colors = ["#e9893a", "#d9572e", "#f2b632", "#b5652e"];
+    for (let i = 0; i < 60; i++) {
+      const [x, y] = spot();
+      g.fillStyle = colors[i % colors.length];
+      g.beginPath(); g.ellipse(x, y, 5, 2.6, rnd() * TAU, 0, TAU); g.fill();
+    }
+  } else if (deco === "puddles") {
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = spot();
+      g.fillStyle = "rgba(120, 170, 220, 0.45)";
+      g.beginPath(); g.ellipse(x, y, 12 + rnd() * 8, 6 + rnd() * 3, 0, 0, TAU); g.fill();
+      g.strokeStyle = "rgba(255, 255, 255, 0.6)";
+      g.lineWidth = 1.5;
+      g.beginPath(); g.ellipse(x - 3, y - 1, 5, 2, 0, Math.PI, TAU); g.stroke();
+    }
+  } else if (deco === "sun") {
+    // 창문으로 들어온 햇살 (고양이가 좋아하는 자리)
+    g.fillStyle = "rgba(255, 244, 190, 0.45)";
+    for (let i = 0; i < 3; i++) {
+      const x = 60 + i * 260 + rnd() * 60, y = 30 + rnd() * 260;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 90, y); g.lineTo(x + 130, y + 110); g.lineTo(x + 40, y + 110); g.closePath(); g.fill();
+    }
+  } else if (deco === "toys") {
+    const colors = ["#ff6f91", "#4cb5ae", "#f5a623"];
+    for (let i = 0; i < 7; i++) {
+      const [x, y] = spot();
+      const col = colors[i % colors.length];
+      dot(x, y, 7, col);
+      g.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      g.lineWidth = 1.2;
+      g.beginPath(); g.arc(x, y, 4, 0.3, 2.6); g.stroke();
+      g.strokeStyle = col;
+      g.beginPath(); g.moveTo(x + 6, y + 3); g.quadraticCurveTo(x + 14, y + 10, x + 20, y + 4); g.stroke();
+    }
+  } else if (deco === "cushions") {
+    const colors = ["#f4a7b9", "#a7c7f4", "#f4dca7"];
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = spot();
+      g.fillStyle = colors[i % colors.length];
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x - 12, y - 10, 24, 20, 7); else g.rect(x - 12, y - 10, 24, 20);
+      g.fill();
+      dot(x, y, 1.8, "rgba(0, 0, 0, 0.15)");
+    }
+  } else if (deco === "moon") {
+    g.fillStyle = "rgba(40, 40, 90, 0.18)"; // 어스름
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(210, 225, 255, 0.35)"; // 달빛
+    g.beginPath(); g.ellipse(600, 140, 150, 90, -0.3, 0, TAU); g.fill();
+    for (let i = 0; i < 20; i++) { const [x, y] = spot(); dot(x, y, 1.4, "rgba(255, 255, 220, 0.8)"); }
+  } else if (deco === "confetti") {
+    const colors = ["#ff6f91", "#4cb5ae", "#f5a623", "#8e7cc3", "#5aa9e6"];
+    for (let i = 0; i < 90; i++) {
+      const [x, y] = spot();
+      g.save(); g.translate(x, y); g.rotate(rnd() * TAU);
+      g.fillStyle = colors[i % colors.length];
+      g.fillRect(-3, -1.5, 6, 3);
+      g.restore();
+    }
+  } else if (deco === "crumbs") {
+    for (let i = 0; i < 50; i++) { const [x, y] = spot(); dot(x, y, 1.5 + rnd() * 1.5, rnd() < 0.5 ? "#d9b27c" : "#c48a4a"); }
+  } else if (deco === "drops") {
+    for (let i = 0; i < 25; i++) {
+      const [x, y] = spot();
+      g.fillStyle = "rgba(120, 180, 230, 0.55)";
+      g.beginPath(); g.ellipse(x, y, 4 + rnd() * 3, 3, 0, 0, TAU); g.fill();
+      dot(x - 1.5, y - 1, 1, "rgba(255, 255, 255, 0.9)");
+    }
+  } else if (deco === "cheese") {
+    for (let i = 0; i < 18; i++) {
+      const [x, y] = spot();
+      g.fillStyle = "#ffd54a";
+      g.beginPath(); g.moveTo(x - 5, y + 4); g.lineTo(x + 6, y + 4); g.lineTo(x + 6, y - 4); g.closePath(); g.fill();
+      dot(x + 3, y + 1, 1.2, "#e6b422");
     }
   }
-  g.strokeStyle = map.grid;
-  g.lineWidth = 1;
-  for (let c = 0; c <= COLS; c++) {
-    g.beginPath(); g.moveTo(c * TILE, 0); g.lineTo(c * TILE, ROWS * TILE); g.stroke();
-  }
-  for (let r = 0; r <= ROWS; r++) {
-    g.beginPath(); g.moveTo(0, r * TILE); g.lineTo(COLS * TILE, r * TILE); g.stroke();
-  }
-  g.fillStyle = map.path;
+
+  // ----- 길 -----
+  g.fillStyle = st.path;
   for (const key of cells) {
     const [c, r] = key.split(",").map(Number);
     g.fillRect(c * TILE, r * TILE, TILE, TILE);
   }
-  if (map.flowers) {
-    // 정원: 길이 아닌 칸 몇 군데에 작은 꽃 (장식일 뿐, 고양이를 놓을 수 있음)
-    const colors = ["#ff8fab", "#ffd166", "#ffffff", "#c3a6ff"];
-    for (let i = 0; i < 26; i++) {
-      const c = (i * 7 + 3) % COLS, r = (i * 5 + 1) % ROWS;
-      if (cells.has(c + "," + r)) continue;
-      const x = c * TILE + 10 + ((i * 13) % 20), y = r * TILE + 10 + ((i * 17) % 20);
-      g.fillStyle = colors[i % colors.length];
-      for (let k = 0; k < 5; k++) {
-        g.beginPath();
-        g.arc(x + Math.cos((k * TAU) / 5) * 3, y + Math.sin((k * TAU) / 5) * 3, 2.4, 0, TAU);
-        g.fill();
-      }
-      g.fillStyle = "#f4a300";
-      g.beginPath(); g.arc(x, y, 1.8, 0, TAU); g.fill();
+  // 길 무늬: 정원 = 자갈, 거실 = 카펫 점무늬, 부엌 = 매트 빗금
+  for (const key of cells) {
+    const [c, r] = key.split(",").map(Number);
+    const x = c * TILE, y = r * TILE;
+    if (map.tier === "easy") {
+      for (let k = 0; k < 3; k++) dot(x + 6 + rnd() * 28, y + 6 + rnd() * 28, 1.5 + rnd() * 1.5, rnd() < 0.5 ? "rgba(120, 85, 50, 0.35)" : "rgba(255, 255, 255, 0.35)");
+    } else if (map.tier === "normal") {
+      dot(x + 20, y + 20, 3, st.edge);
+      for (const [dx, dy] of [[0, 0], [40, 0], [0, 40], [40, 40]]) dot(x + dx, y + dy, 2, "rgba(255, 255, 255, 0.35)");
+    } else {
+      g.save();
+      g.beginPath(); g.rect(x, y, TILE, TILE); g.clip();
+      g.strokeStyle = st.edge;
+      g.lineWidth = 4;
+      for (let k = -TILE; k < TILE * 2; k += 14) { g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + k - TILE, y + TILE); g.stroke(); }
+      g.restore();
     }
   }
+  // 길 가장자리 테두리
+  const edgeColor = map.tier === "easy" ? "rgba(120, 85, 50, 0.35)" : map.tier === "normal" ? st.edge : "rgba(0, 0, 0, 0.18)";
+  const ew = map.tier === "normal" ? 4 : 3;
+  g.fillStyle = edgeColor;
+  for (const key of cells) {
+    const [c, r] = key.split(",").map(Number);
+    const x = c * TILE, y = r * TILE;
+    if (!isPath(c, r - 1)) g.fillRect(x, y, TILE, ew);
+    if (!isPath(c, r + 1)) g.fillRect(x, y + TILE - ew, TILE, ew);
+    if (c > 0 && !isPath(c - 1, r)) g.fillRect(x, y, ew, TILE);
+    if (!isPath(c + 1, r) && c < COLS - 1) g.fillRect(x + TILE - ew, y, ew, TILE);
+  }
+}
+
+// 두 색(#rrggbb)을 k 비율로 섞음
+function mixColor(a, b, k) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, "0")).join("");
 }
 
 // cleared: 깬 스테이지 중 가장 뒤 번호(-1 = 아직 없음). 그다음 스테이지까지 열림
@@ -805,7 +1254,7 @@ for (const [key, t] of Object.entries(TOWER_TYPES)) {
   drawCat(ictx, 22, 22, 38, t.look, idlePose(t));
   btn.appendChild(icon);
   btn.insertAdjacentHTML("beforeend",
-    `<span class="info"><span class="name">${t.name}</span> <span class="cost">${churuImg}${t.cost}</span>` +
+    `<span class="info"><span class="name">${t.name}</span> <span class="cost">${churuImg}<span class="price">${t.cost}</span></span>` +
     `${t.antiAir ? ' <span class="air">공중 OK</span>' : ""}<span class="desc">${t.desc}</span></span>`);
   btn.addEventListener("click", () => {
     btn.blur(); // 포커스가 남으면 Space가 버튼을 눌러버림
@@ -834,20 +1283,30 @@ function resetGame() {
     projectiles: [],
     effects: [],
     selected: "cheese",
+    paused: false,
+    bombCd: 0,         // 츄르 폭탄 남은 쿨타임(초)
+    bombArmed: false,  // 폭탄 버튼을 눌러서 던질 곳을 고르는 중
     moving: null,      // 옮기려고 집어 든 고양이
     inspect: null,     // 클릭해서 선택한 고양이 (정보 카드)
     hover: null,
     over: false,
   };
   overlay.classList.add("hidden");
+  const m = MAPS[mapIndex];
+  state.effects.push({ kind: "text", x: canvas.width / 2, y: canvas.height / 2, text: `${m.name} · ${m.style.title}`, life: 2.0 });
+}
+
+function totalWaves() {
+  return MAPS[mapIndex].endless ? Infinity : WAVES.length;
 }
 
 function startWave() {
-  if (state.waveActive || state.over || state.waveIndex >= WAVES.length) return;
+  if (state.waveActive || state.over || state.waveIndex >= totalWaves()) return;
+  state.paused = false;
   const hpScale = (1 + WAVE_HP_GROWTH * state.waveIndex) * MAPS[mapIndex].hpMul;
   let t = 0;
   state.spawnQueue = [];
-  for (const g of WAVES[state.waveIndex]) {
+  for (const g of waveDef(state.waveIndex)) {
     for (let i = 0; i < g.count; i++) {
       state.spawnQueue.push({ type: g.type, at: t, hpScale });
       t += g.interval;
@@ -859,21 +1318,41 @@ function startWave() {
   Sound.play("wave");
 }
 
-function spawnEnemy({ type, hpScale }) {
+function spawnEnemy({ type, hpScale }, dist = 0) {
   const def = ENEMY_TYPES[type];
   const hp = Math.round(def.hp * hpScale);
   const path = def.flying ? FLY_PATH : PATH_PX;
-  state.enemies.push({
-    def, hp, maxHp: hp, path, pathLen: pathLength(path),
+  const e = {
+    def, hp, maxHp: hp, path, pathLen: pathLength(path), hpScale,
     x: path[0].x, y: path[0].y,
-    seg: 0, dist: 0, age: 0, dead: false, slowMul: 1, vacuumOn: false,
-  });
+    seg: 0, dist: 0, age: Math.random(), dead: false, slowMul: 1, vacuumOn: false, frozen: 0, hidden: false,
+  };
+  if (dist > 0) setProgress(e, dist);
+  state.enemies.push(e);
   if (def.boss) {
     Sound.play("boss");
     state.effects.push({
       kind: "text", x: canvas.width / 2, y: canvas.height / 2 - 30,
       text: "⚠️ 보스 로봇청소기 등장! 털뭉치를 빨아들여요", life: 2.5,
     });
+  }
+}
+
+// 길을 따라 dist만큼 간 위치로 적을 옮김 (레이저로 끌어당길 때·분열할 때)
+function setProgress(e, dist) {
+  e.dist = Math.max(0, Math.min(dist, e.pathLen - 1));
+  let left = e.dist;
+  e.seg = 0;
+  for (let i = 0; i < e.path.length - 1; i++) {
+    const a = e.path[i], b = e.path[i + 1];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (left <= d) {
+      e.seg = i;
+      e.x = a.x + ((b.x - a.x) * left) / d;
+      e.y = a.y + ((b.y - a.y) * left) / d;
+      return;
+    }
+    left -= d;
   }
 }
 
@@ -887,14 +1366,22 @@ function canPlace(c, r) {
   return !towerAt(c, r);
 }
 
+// 같은 고양이를 또 사면 한 마리마다 25%씩 비싸짐 → 같은 고양이만 늘리기보다 강화가 이득
+function catCost(key) {
+  const owned = state.towers.filter((t) => t.typeKey === key).length;
+  return Math.round((TOWER_TYPES[key].cost * (1 + 0.25 * owned)) / 5) * 5;
+}
+
 function placeTower(c, r) {
   const type = TOWER_TYPES[state.selected];
-  if (state.over || !canPlace(c, r) || state.churu < type.cost) return;
-  state.churu -= type.cost;
+  const price = catCost(state.selected);
+  if (state.over || !canPlace(c, r) || state.churu < price) return;
+  state.churu -= price;
   Sound.play("meow", state.selected);
   state.towers.push({
     type, c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, cd: 0,
-    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10,
+    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10, spent: price,
+    typeKey: state.selected, branch: null,
   });
 }
 
@@ -906,51 +1393,115 @@ function moveTower(t, c, r) {
   Sound.play("move");
 }
 
+// ===== 팔기: 이 고양이에 쓴 츄르(구입 + 강화)의 70% =====
+function sellPrice(t) {
+  return Math.round((t.spent * 0.7) / 5) * 5;
+}
+
+function sellTower(t) {
+  if (!t || state.over) return;
+  const price = sellPrice(t);
+  state.churu += price;
+  state.towers = state.towers.filter((x) => x !== t);
+  if (state.moving === t) state.moving = null;
+  if (state.inspect === t) state.inspect = null;
+  state.effects.push({ kind: "text", x: t.x, y: t.y - 10, text: `+${price}`, icon: "churu", life: 1.0 });
+  Sound.play("sell");
+}
+
+// ===== 별: 남은 참치캔 8개 이상 ⭐⭐⭐, 4개 이상 ⭐⭐, 그 밖 ⭐ =====
+function starsFor(hp) {
+  return hp >= 8 ? 3 : hp >= 4 ? 2 : 1;
+}
+function starText(n) {
+  return "⭐".repeat(n) + "☆".repeat(3 - n);
+}
+let stars = (() => {
+  try { return JSON.parse(localStorage.getItem("nyang-stars")) || []; } catch (e) { return []; }
+})();
+
 // ===== 강화 =====
-// 레벨이 1 오를 때마다: 공격력 +60%, 사거리 +10%, 공격 간격 -10%, 폭발 범위 +15%,
+// 레벨이 1 오를 때마다: 공격력 +100%, 사거리 +10%, 공격 간격 -15%, 폭발 범위 +15%,
 // 감속 +10%p(최대 70%), 페르시안 응원 +20%p
 const MAX_LEVEL = 3;
-const LEVEL_UP = { damage: 0.6, range: 0.1, cooldown: -0.1, splash: 0.15 };
+const LEVEL_UP = { damage: 1.0, range: 0.1, cooldown: -0.15, splash: 0.15, freeze: 0.25, pull: 0.25 };
 
 function stat(t, key) {
-  const base = t.type[key];
+  const base = t.type[key] || 0;
   const n = t.level - 1;
-  if (key === "slow") return Math.min(0.7, base + 0.1 * n);
-  if (key === "buff") return base + 0.2 * n;
-  return base * (1 + (LEVEL_UP[key] || 0) * n);
+  let v;
+  if (key === "slow") v = Math.min(0.7, base + 0.1 * n);
+  else if (key === "buff") v = base + 0.2 * n;
+  else v = base * (1 + (LEVEL_UP[key] || 0) * n);
+  const m = branchMods(t);
+  if (m[key]) v *= m[key];
+  if (key === "range" && m.rangeAdd) v += m.rangeAdd;
+  if (key === "buff" && m.buffAdd) v += m.buffAdd;
+  if (key === "slow" && m.slowSet) v = m.slowSet;
+  return v;
 }
 
-// 다음 레벨로 올리는 비용: 기본 가격 × 0.8 × 현재 레벨 (5 단위 반올림)
+function branchMods(t) {
+  return t.branch ? BRANCHES[t.typeKey][t.branch].mods : {};
+}
+function branchChoice(t) {
+  return t.level === MAX_LEVEL - 1; // 다음 강화가 갈림길
+}
+
+// 다음 레벨로 올리는 비용: 기본 가격 × 0.6 × 현재 레벨 (5 단위 반올림)
 function upgradeCost(t) {
-  return Math.round((t.type.cost * 0.8 * t.level) / 5) * 5;
+  return Math.round((t.type.cost * 0.6 * t.level) / 5) * 5;
 }
 
-function upgradeTower(t) {
+function upgradeTower(t, branch) {
   if (!t || state.over || t.level >= MAX_LEVEL || state.churu < upgradeCost(t)) return;
+  if (branchChoice(t)) {
+    if (!branch) return; // 갈림길에서는 둘 중 하나를 골라야 함
+    t.branch = branch;
+  }
   state.churu -= upgradeCost(t);
+  t.spent += upgradeCost(t);
   t.level++;
   t.since = 0; // 강화 순간 공격 모션 한 번 재생
   Sound.play("upgrade");
   state.effects.push({ kind: "ring", x: t.x, y: t.y, r: 26, color: "#ffc93c", life: 0.5, max: 0.5 });
-  state.effects.push({ kind: "text", x: t.x, y: t.y - 24, text: `Lv.${t.level}!`, life: 1.0 });
+  const label = t.branch && t.level === MAX_LEVEL ? BRANCHES[t.typeKey][t.branch].name : `Lv.${t.level}`;
+  state.effects.push({ kind: "text", x: t.x, y: t.y - 24, text: `${label}!`, life: 1.0 });
 }
 
 function endGame(win) {
   state.over = true;
   Sound.play(win ? "win" : "lose");
-  const last = mapIndex === MAPS.length - 1;
+  state.bombArmed = false;
+  if (MAPS[mapIndex].endless) {
+    // 무한 모드: 지는 순간까지 버틴 웨이브 수를 기록
+    const survived = Math.max(0, state.waveIndex - 1);
+    const best = Math.max(survived, Number(localStorage.getItem("nyang-endless-best")) || 0);
+    localStorage.setItem("nyang-endless-best", best);
+    document.getElementById("overlayTitle").textContent = `♾️ ${survived}웨이브 버텼어요!`;
+    document.getElementById("overlayText").textContent = `최고 기록: ${best}웨이브`;
+    nextStageBtn.classList.add("hidden");
+    overlay.classList.remove("hidden");
+    return;
+  }
+  const last = mapIndex === STAGE_COUNT - 1;
   if (win && mapIndex > cleared) {
     cleared = mapIndex; // 다음 스테이지 열림
     localStorage.setItem("nyang-cleared", cleared);
+  }
+  const got = win ? starsFor(state.hp) : 0;
+  if (got > (stars[mapIndex] || 0)) {
+    stars[mapIndex] = got; // 가장 잘한 기록만 남김
+    localStorage.setItem("nyang-stars", JSON.stringify(stars));
   }
   document.getElementById("overlayTitle").textContent = win
     ? (last ? "🏆 모든 스테이지 클리어!" : `🎉 ${MAPS[mapIndex].name} 클리어!`)
     : "😿 패배...";
   document.getElementById("overlayText").textContent = win
-    ? `참치캔을 지켜냈어요! 남은 참치캔: ${state.hp}`
+    ? `${starText(got)}  남은 참치캔: ${state.hp}개`
     : `웨이브 ${state.waveIndex}에서 참치캔을 모두 빼앗겼어요.`;
-  nextStageBtn.classList.toggle("hidden", !win || last);
-  if (win && !last) nextStageBtn.textContent = `다음: ${MAPS[mapIndex + 1].name} ▶`;
+  nextStageBtn.classList.toggle("hidden", !win);
+  if (win) nextStageBtn.textContent = `다음: ${MAPS[mapIndex + 1].name} ▶`; // 마지막 다음은 무한 모드
   overlay.classList.remove("hidden");
 }
 
@@ -967,19 +1518,53 @@ function fire(t, target) {
       t: 0, dur: Math.max(0.35, d / t.type.projSpeed), x: t.x, y: t.y, z: 0, done: false,
     });
   } else {
-    state.projectiles.push({ kind: "homing", type: t.type, dmg, x: t.x, y: t.y - 4, target, done: false });
+    const p = { kind: "homing", type: t.type, dmg, x: t.x, y: t.y - 4, target, done: false };
+    if (t.type.freeze) { p.freeze = stat(t, "freeze"); p.freezeSplash = branchMods(t).freezeSplash || 0; }
+    state.projectiles.push(p);
   }
 }
 
-function hurt(e, dmg) {
+// single: 한 마리만 맞히는 공격(털뭉치·발톱·얼음) → 방패 쥐는 덜 아픔
+// 얼음냥: 맞은 적을 얼림 (보스는 짧게). 눈보라냥은 주변 적도
+function freezeAround(target, p) {
+  for (const e of state.enemies) {
+    if (e.dead || e.def.flying) continue;
+    if (e !== target && !(p.freezeSplash && Math.hypot(e.x - target.x, e.y - target.y) <= p.freezeSplash)) continue;
+    e.frozen = Math.max(e.frozen, p.freeze * (e.def.boss ? 0.3 : 1));
+  }
+}
+
+function hurt(e, dmg, single = false) {
   if (e.dead) return;
+  if (single && e.def.armor) dmg *= 1 - e.def.armor;
   e.hp -= dmg;
   if (e.hp <= 0) {
     e.dead = true;
+    if (e.def.split) {
+      for (let k = 0; k < e.def.split; k++) spawnEnemy({ type: "roach", hpScale: e.hpScale }, e.dist - k * 14);
+    }
     Sound.play("kill");
     state.churu += e.def.reward;
     state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${e.def.reward}`, icon: "churu", life: 0.8 });
   }
+}
+
+// ===== 츄르 폭탄: 누르고 맵을 탭하면 그 자리 주변 모든 적(나는 적 포함)에게 큰 피해 =====
+const BOMB_COOLDOWN = 30;
+const BOMB_RADIUS = 80;
+function bombDamage() {
+  return 90 + 30 * state.waveIndex;
+}
+function throwBomb(x, y) {
+  state.bombArmed = false;
+  state.bombCd = BOMB_COOLDOWN;
+  for (const e of state.enemies) {
+    if (Math.hypot(e.x - x, e.y - y) <= BOMB_RADIUS) hurt(e, bombDamage());
+  }
+  state.effects.push({ kind: "ring", x, y, r: BOMB_RADIUS, color: "#ff8a3d", life: 0.5, max: 0.5 });
+  state.effects.push({ kind: "ring", x, y, r: BOMB_RADIUS * 0.6, color: "#ffd166", life: 0.4, max: 0.4 });
+  state.effects.push({ kind: "text", x, y: y - 10, text: "츄르 폭탄!", life: 0.9 });
+  Sound.play("boom");
 }
 
 function explode(p) {
@@ -993,6 +1578,7 @@ function explode(p) {
 // ===== 업데이트 =====
 function update(dt) {
   if (state.over) return;
+  state.bombCd = Math.max(0, state.bombCd - dt);
 
   if (state.waveActive) {
     state.waveTime += dt;
@@ -1025,8 +1611,10 @@ function update(dt) {
   for (const e of state.enemies) {
     e.age += dt;
     e.vacuumOn = !!e.def.boss && e.age % 4 > 2.5;
+    e.hidden = !!e.def.ghost && e.age % 3 > 1.8;
     const path = e.path, last = path.length - 1;
     let move = e.def.speed * e.slowMul * dt;
+    if (e.frozen > 0) { e.frozen -= dt; move = 0; } // 꽁꽁 얼어 멈춤
     while (move > 0 && e.seg < last) {
       const tgt = path[e.seg + 1];
       const dx = tgt.x - e.x, dy = tgt.y - e.y;
@@ -1065,18 +1653,26 @@ function update(dt) {
       }
       continue;
     }
-    let best = null;
-    for (const e of state.enemies) {
-      if (e.dead || (e.def.flying && !t.type.antiAir)) continue;
-      if (Math.hypot(e.x - t.x, e.y - t.y) > stat(t, "range")) continue;
-      if (!best || e.pathLen - e.dist < best.pathLen - best.dist) best = e;
+    // 사거리 안에서 참치캔에 가까운 순서로 (쌍발냥은 2마리)
+    const targets = state.enemies.filter((e) =>
+      !e.dead && !(e.def.flying && !t.type.antiAir) && !(e.hidden && !t.type.seesHidden) &&
+      Math.hypot(e.x - t.x, e.y - t.y) <= stat(t, "range"));
+    if (!targets.length) continue;
+    targets.sort((a, b) => (a.pathLen - a.dist) - (b.pathLen - b.dist));
+    const best = targets[0];
+    if (t.type.role === "laser") {
+      // 레이저냥: 가장 앞선 적을 길 뒤쪽으로 끌어당김 (보스는 조금만)
+      const pull = stat(t, "pull") * (best.def.boss ? 0.3 : 1);
+      if (!best.def.flying) setProgress(best, best.dist - pull);
+      hurt(best, stat(t, "damage") * t.buff);
+      state.effects.push({ kind: "beam", x: t.x, y: t.y - 8, tx: best.x, ty: best.y, life: 0.45, max: 0.45 });
+      Sound.play("laser");
+    } else {
+      for (const e of targets.slice(0, branchMods(t).multi || t.type.multi || 1)) fire(t, e);
     }
-    if (best) {
-      fire(t, best);
-      t.cd = stat(t, "cooldown");
-      t.since = 0;
-      if (best.x !== t.x) t.facing = best.x > t.x ? 1 : -1;
-    }
+    t.cd = stat(t, "cooldown");
+    t.since = 0;
+    if (best.x !== t.x) t.facing = best.x > t.x ? 1 : -1;
   }
 
   // 투사체
@@ -1105,7 +1701,8 @@ function update(dt) {
     p.dirX = dx / d; p.dirY = dy / d;
     if (d <= step) {
       p.done = true;
-      hurt(e, p.dmg);
+      hurt(e, p.dmg, true);
+      if (p.freeze) freezeAround(e, p);
     } else {
       p.x += p.dirX * step;
       p.y += p.dirY * step;
@@ -1129,9 +1726,16 @@ function update(dt) {
 
   if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
     state.waveActive = false;
-    if (state.waveIndex >= WAVES.length) {
+    if (state.waveIndex >= totalWaves()) {
       endGame(true);
     } else {
+      for (const t of state.towers) {
+        const income = branchMods(t).income;
+        if (income) {
+          state.churu += income;
+          state.effects.push({ kind: "text", x: t.x, y: t.y - 20, text: `+${income}`, icon: "churu", life: 1.5 });
+        }
+      }
       state.churu += WAVE_CLEAR_BONUS;
       Sound.play("clear");
       state.effects.push({
@@ -1177,6 +1781,10 @@ function catPose(t) {
       if (a < 0.3) pose.squash -= Math.sin((a / 0.3) * Math.PI) * 0.15;
       pose.eyes = "sleepy";
       pose.tailWag = Math.sin(animTime * 1.5 + ph) * 1.5;
+      break;
+    case "point": // 레이저냥: 레이저를 쏠 때 앞발을 들어 가리킴
+      pose.paw = a < 0.45 ? 0.8 : 0;
+      pose.tilt = a < 0.45 ? -0.08 : 0;
       break;
     case "sway": // 페르시안: 우아하게 좌우로 살랑살랑
       pose.lift = 0;
@@ -1237,7 +1845,7 @@ function draw() {
       const m = state.moving;
       const type = m ? m.type : TOWER_TYPES[state.selected];
       const level = m ? m.level : 1;
-      const ok = canPlace(h.c, h.r) && (m || state.churu >= type.cost);
+      const ok = canPlace(h.c, h.r) && (m || state.churu >= catCost(state.selected));
       drawRange(x, y, stat({ type, level }, "range"), ok ? "rgba(255,255,255,0.3)" : "rgba(255,80,80,0.25)");
       ctx.globalAlpha = 0.55;
       drawCat(ctx, x, y, catSize(level), type.look, { ...idlePose(type), level });
@@ -1292,12 +1900,31 @@ function draw() {
       ctx.beginPath(); ctx.moveTo(p.x - dx * 16, p.y - dy * 16); ctx.lineTo(p.x, p.y); ctx.stroke();
       ctx.fillStyle = "#fff";
       ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, TAU); ctx.fill();
+    } else if (p.type.shot === "ice") {
+      // 얼음 조각 (마름모)
+      ctx.fillStyle = p.type.projColor;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x + 4, p.y); ctx.lineTo(p.x, p.y + 6); ctx.lineTo(p.x - 4, p.y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
     } else {
       drawYarn(p.x, p.y, 5, p.type.projColor);
     }
   }
 
   for (const f of state.effects) {
+    if (f.kind === "beam") {
+      const k = f.life / f.max;
+      ctx.globalAlpha = k;
+      ctx.strokeStyle = "#ff3b3b";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.tx, f.ty); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 60, 60, 0.5)";
+      ctx.beginPath(); ctx.arc(f.tx, f.ty, 7, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ff1f1f";
+      ctx.beginPath(); ctx.arc(f.tx, f.ty, 3, 0, TAU); ctx.fill();
+      continue;
+    }
     if (f.kind === "ring") {
       const k = 1 - f.life / f.max;
       ctx.strokeStyle = f.color;
@@ -1323,11 +1950,87 @@ function draw() {
     }
   }
   ctx.globalAlpha = 1;
+
+  if (state.paused) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "bold 34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#8b5e3c";
+    ctx.fillText("⏸ 일시정지", canvas.width / 2, canvas.height / 2);
+    ctx.textBaseline = "alphabetic";
+  }
+  if (state.bombArmed) {
+    if (state.hover) drawRange(state.hover.c * TILE + TILE / 2, state.hover.r * TILE + TILE / 2, BOMB_RADIUS, "rgba(255,120,60,0.3)");
+    drawPill([{ font: "bold 15px sans-serif", s: "츄르 폭탄을 던질 곳을 누르세요" }], "rgba(220, 90, 40, 0.92)");
+  } else if (!state.waveActive && !state.over && state.waveIndex < totalWaves()) drawNextWave();
+}
+
+// 웨이브 사이에 맵 위쪽 가운데에 "다음 웨이브: 🐭×10 🕊️×8" 표시
+const ENEMY_ICON = { mouse: "🐭", roach: "🪳", hamster: "🐹", pigeon: "🕊️", robot: "🤖", shield: "🛡️", splitter: "🪳💥", ghost: "👻" };
+function drawNextWave() {
+  const counts = {};
+  for (const g of waveDef(state.waveIndex)) counts[g.type] = (counts[g.type] || 0) + g.count;
+  // 글자는 보통 글꼴, 그림은 이모지 글꼴로 따로 그려야 간격이 고름
+  const TEXT_FONT = "bold 15px sans-serif", ICON_FONT = `18px ${EMOJI_FONT}`;
+  const parts = [{ font: TEXT_FONT, s: `다음 웨이브 ${state.waveIndex + 1}:` }];
+  for (const [type, n] of Object.entries(counts)) {
+    parts.push({ font: ICON_FONT, s: ENEMY_ICON[type], gap: 10 }, { font: TEXT_FONT, s: `×${n}`, gap: 1 });
+  }
+  drawPill(parts, "rgba(96, 132, 178, 0.9)"); // 흰 비둘기·어두운 바퀴벌레가 둘 다 보이는 중간 색
+}
+
+// 맵 위쪽 가운데의 둥근 안내판. parts: [{ font, s, gap }]
+function drawPill(parts, bg) {
+  let w = 0;
+  for (const p of parts) { ctx.font = p.font; p.w = ctx.measureText(p.s).width; w += p.w + (p.gap || 0); }
+  const padX = 14, y = 6, h = 30;
+  let x = canvas.width / 2 - w / 2;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - padX, y, w + padX * 2, h, 15);
+  else ctx.rect(x - padX, y, w + padX * 2, h);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  for (const p of parts) {
+    x += p.gap || 0;
+    ctx.font = p.font;
+    ctx.fillText(p.s, x, y + h / 2 + 1);
+    x += p.w;
+  }
+  ctx.textBaseline = "alphabetic";
 }
 
 function drawEnemy(e) {
   let barY = e.y - 20, barW = 28;
-  if (e.def.boss) {
+  ctx.globalAlpha = e.hidden ? 0.22 : 1; // 숨는 쥐가 숨은 동안 거의 투명
+  if (e.def.armor) {
+    drawEmoji(e.def.emoji, e.x, e.y, 26);
+    // 가는 방향 앞쪽에 둥근 방패
+    const nx = e.path[Math.min(e.seg + 1, e.path.length - 1)];
+    const ang = Math.atan2(nx.y - e.y, nx.x - e.x);
+    const sx = e.x + Math.cos(ang) * 11, sy = e.y + Math.sin(ang) * 11 + 3;
+    ctx.fillStyle = "#9aa5b1";
+    ctx.strokeStyle = "#5b6672";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sx, sy, 8, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e6ebf0";
+    ctx.beginPath(); ctx.arc(sx, sy, 3, 0, TAU); ctx.fill();
+  } else if (e.def.split) {
+    // 분열 바퀴: 크고, 몸에 갈라질 금이 보임
+    drawEmoji(e.def.emoji, e.x, e.y, 34);
+    ctx.strokeStyle = "rgba(255, 90, 120, 0.8)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.arc(e.x, e.y, 18, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    barY = e.y - 24;
+  } else if (e.def.ghost) {
+    drawEmoji(e.def.emoji, e.x, e.y, 24);
+  } else if (e.def.boss) {
     drawRobot(e);
     barY = e.y - 36; barW = 56;
   } else if (e.def.flying) {
@@ -1350,9 +2053,19 @@ function drawEnemy(e) {
     ctx.fillStyle = "rgba(255,255,255,0.8)";
     ctx.beginPath(); ctx.ellipse(e.x - 6, e.y - 8, 4, 2.5, -0.6, 0, TAU); ctx.fill();
     barY = e.y - 24;
-  } else {
+  } else if (!e.def.armor && !e.def.split && !e.def.ghost) {
     drawEmoji(e.def.emoji, e.x, e.y, 26);
   }
+  if (e.frozen > 0) {
+    // 꽁꽁: 얼음 덩어리
+    ctx.fillStyle = "rgba(170, 225, 255, 0.55)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(e.x - 15, e.y - 15, 30, 30, 6); else ctx.rect(e.x - 15, e.y - 15, 30, 30);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   const ratio = Math.max(e.hp, 0) / e.maxHp;
   ctx.fillStyle = "#555";
   ctx.fillRect(e.x - barW / 2, barY, barW, e.def.boss ? 6 : 4);
@@ -1607,7 +2320,20 @@ function drawCatExtras(t) {
       ctx.font = "11px sans-serif";
       ctx.fillText("✦", t.x + Math.cos(ang) * 19, t.y - 4 + Math.sin(ang) * 12);
     }
-  } else if (t.buff > 1) {
+  } else if (t.typeKey === "ice") {
+    const ang = animTime * 1.5 + t.phase;
+    ctx.globalAlpha = base * 0.8;
+    ctx.fillStyle = "#6fc3ff";
+    ctx.font = "10px sans-serif";
+    ctx.fillText("❄", t.x + Math.cos(ang) * 17, t.y - 6 + Math.sin(ang) * 10);
+  } else if (t.typeKey === "laser" && t.since > 0.45) {
+    // 쉬는 동안 발밑에서 빨간 점이 꼼지락
+    ctx.fillStyle = "rgba(255, 40, 40, 0.85)";
+    ctx.beginPath();
+    ctx.arc(t.x + Math.sin(animTime * 2.3 + t.phase) * 12, t.y + 16 + Math.cos(animTime * 3.1 + t.phase) * 3, 2, 0, TAU);
+    ctx.fill();
+  }
+  if (t.buff > 1 && t.type.role !== "buff") {
     ctx.fillStyle = "#f5b700";
     ctx.font = "bold 11px sans-serif";
     ctx.fillText("★", t.x + 13, t.y - 18 + Math.sin(animTime * 4 + t.phase) * 1.5);
@@ -1714,6 +2440,16 @@ function drawCat(g, x, y, size, look, pose = {}) {
   g.strokeStyle = lineColor;
   g.lineWidth = 1.6;
   g.beginPath(); headPath(); g.stroke();
+
+  // 나비넥타이 (지지)
+  if (look.bowtie) {
+    g.fillStyle = look.bowtie;
+    g.strokeStyle = lineColor;
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(1, 8); g.lineTo(-4.5, 5.2); g.lineTo(-4.5, 10.8); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(1, 8); g.lineTo(6.5, 5.2); g.lineTo(6.5, 10.8); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(1, 8, 1.6, 0, TAU); g.fill(); g.stroke();
+  }
 
   // 이마 줄무늬
   if (look.stripe) {
@@ -1852,14 +2588,25 @@ function setHTML(el, s) {
 }
 
 function updateHUD() {
+  setText(pauseBtn, state.paused ? "▶" : "⏸");
+  pauseBtn.classList.toggle("on", state.paused);
+  pauseBtn.disabled = state.over;
+  setText(speedBtn, `${speed}×`);
+  speedBtn.classList.toggle("on", speed === 2);
   setText(mapNameEl, MAPS[mapIndex].name);
   setText(hpEl, state.hp);
   setText(churuEl, state.churu);
-  setText(waveEl, `${state.waveIndex} / ${WAVES.length}`);
-  startBtn.disabled = state.waveActive || state.over || state.waveIndex >= WAVES.length;
+  setText(waveEl, MAPS[mapIndex].endless ? `${state.waveIndex}` : `${state.waveIndex} / ${WAVES.length}`);
+  startBtn.disabled = state.waveActive || state.over || state.waveIndex >= totalWaves();
+  const cd = Math.ceil(state.bombCd);
+  bombBtn.disabled = state.over || cd > 0;
+  bombBtn.classList.toggle("armed", state.bombArmed);
+  setText(bombCdEl, cd > 0 ? cd : "");
   for (const [key, btn] of Object.entries(shopButtons)) {
     btn.classList.toggle("selected", key === state.selected);
-    btn.classList.toggle("poor", state.churu < TOWER_TYPES[key].cost);
+    const price = catCost(key);
+    setText(btn.querySelector(".price"), price);
+    btn.classList.toggle("poor", state.churu < price);
   }
   updateCatInfo();
 }
@@ -1892,8 +2639,15 @@ function statRows(t) {
       ["응원", (u) => "+" + fmt((stat(u, "buff") - 1) * 100) + "%"],
       ["사거리", (u) => fmt(stat(u, "range"))],
     ],
+    laser: [
+      ["끌어당김", (u) => fmt(stat(u, "pull"))],
+      ["사거리", (u) => fmt(stat(u, "range"))],
+      ["간격", (u) => stat(u, "cooldown").toFixed(1) + "초"],
+    ],
   }[t.type.role];
   if (t.type.splash) rows.push(["폭발 범위", (u) => fmt(stat(u, "splash"))]);
+  if (t.type.multi) rows.push(["동시 공격", (u) => (branchMods(u).multi || u.type.multi) + "마리"]);
+  if (t.type.freeze) rows.push(["얼림", (u) => stat(u, "freeze").toFixed(1) + "초"]);
   return rows;
 }
 
@@ -1903,20 +2657,34 @@ function updateCatInfo() {
   catInfoEl.classList.toggle("hidden", !t);
   if (!t) return;
   const maxed = t.level >= MAX_LEVEL;
-  setText(infoNameEl, t.type.name);
+  setText(infoNameEl, t.branch ? `${t.type.name} · ${BRANCHES[t.typeKey][t.branch].name}` : t.type.name);
+  const choose = branchChoice(t);
   setText(infoLevelEl, `Lv.${t.level}${maxed ? " (최대)" : ""}`);
 
   const next = { type: t.type, level: t.level + 1 };
   let html = statRows(t).map(([label, f]) => {
     const now = f(t);
-    const after = maxed ? "" : f(next);
+    const after = maxed || choose ? "" : f(next); // 갈림길에서는 고른 쪽에 따라 달라서 미리보기 생략
     const value = !after || after === now ? now : `${now} → <span class="next">${after}</span>`;
     return `<span>${label} <b>${value}</b></span>`;
   }).join("");
   if (t.buff > 1) html += `<span class="note">★ 페르시안 응원 중 (공격력 ×${t.buff.toFixed(1)})</span>`;
+  if (branchMods(t).income) html += `<span class="note">웨이브를 깰 때마다 츄르 +${branchMods(t).income}</span>`;
+  if (choose) {
+    const br = BRANCHES[t.typeKey];
+    html += `<span class="branch">갈림길! ① ${br.a.name}: ${br.a.desc}</span><span class="branch">② ${br.b.name}: ${br.b.desc}</span>`;
+  }
   setHTML(infoStatsEl, html);
 
-  if (maxed) {
+  branchRow.classList.toggle("hidden", !choose);
+  upgradeBtn.style.display = choose ? "none" : "";
+  if (choose) {
+    const cost = upgradeCost(t), br = BRANCHES[t.typeKey];
+    const poor = state.churu < cost;
+    setHTML(branchA, `① ${br.a.name}<br>${churuImg}${cost}`);
+    setHTML(branchB, `② ${br.b.name}<br>${churuImg}${cost}`);
+    branchA.disabled = branchB.disabled = state.over || poor;
+  } else if (maxed) {
     setHTML(upgradeBtn, "최대 레벨");
     upgradeBtn.disabled = true;
   } else {
@@ -1926,10 +2694,19 @@ function updateCatInfo() {
     upgradeBtn.disabled = state.over || poor;
   }
   setText(moveBtn, state.moving === t ? "빈 칸을 누르세요" : "↔ 옮기기");
+  const armed = sellArm && sellArm.t === t && animTime < sellArm.until;
+  if (!armed) sellArm = null;
+  sellBtn.classList.toggle("armed", !!armed);
+  setHTML(sellBtn, `${armed ? "정말?" : "팔기"} ${churuImg}+${sellPrice(t)}`);
+  sellBtn.disabled = state.over;
   placeCatInfo(t);
 }
 
 // 고양이가 맵 아래쪽 절반에 있으면 카드를 위에, 위쪽 절반이면 아래에. 맵 밖으로 나가지 않게 맞춤
+// 휴대폰 세로: 맵을 가리지 않게 맵 바로 아래(상점 자리)에 띄움
+// 휴대폰 가로: 맵이 낮으니 고양이 왼쪽이나 오른쪽에 띄움
+const phonePortrait = matchMedia("(orientation: portrait) and (max-width: 500px)");
+const phoneLandscape = matchMedia("(orientation: landscape) and (max-height: 500px)");
 function placeCatInfo(t) {
   const k = canvas.clientWidth / canvas.width;
   const boardW = canvas.offsetWidth, boardH = canvas.offsetHeight;
@@ -1937,9 +2714,19 @@ function placeCatInfo(t) {
   const cx = canvas.clientLeft + t.x * k;
   const cy = canvas.clientTop + t.y * k;
   const gap = (TILE / 2 + 6) * k;
-  let top = t.y > canvas.height / 2 ? cy - gap - h : cy + gap;
-  top = Math.max(4, Math.min(boardH - h - 4, top));
-  const left = Math.max(4, Math.min(boardW - w - 4, cx - w / 2));
+  let top, left;
+  if (phonePortrait.matches) {
+    top = boardH + 4;
+    left = 0;
+  } else if (phoneLandscape.matches) {
+    top = Math.max(4, Math.min(boardH - h - 4, cy - h / 2));
+    left = t.x > canvas.width / 2 ? cx - gap - w : cx + gap;
+    left = Math.max(4, Math.min(boardW - w - 4, left));
+  } else {
+    top = t.y > canvas.height / 2 ? cy - gap - h : cy + gap;
+    top = Math.max(4, Math.min(boardH - h - 4, top));
+    left = Math.max(4, Math.min(boardW - w - 4, cx - w / 2));
+  }
   const pos = `${Math.round(left)},${Math.round(top)}`;
   if (pos !== infoPos) {
     catInfoEl.style.left = `${Math.round(left)}px`;
@@ -1949,6 +2736,47 @@ function placeCatInfo(t) {
 }
 
 upgradeBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect); });
+const branchRow = document.getElementById("branchRow");
+const branchA = document.getElementById("branchA");
+const branchB = document.getElementById("branchB");
+branchA.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect, "a"); });
+branchB.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect, "b"); });
+
+// 츄르 폭탄 버튼: 누르면 조준, 한 번 더 누르면 취소
+const bombBtn = document.getElementById("bombBtn");
+const bombCdEl = document.getElementById("bombCd");
+function toggleBomb() {
+  if (state.over || state.bombCd > 0) return;
+  state.bombArmed = !state.bombArmed;
+  if (state.bombArmed) { state.inspect = null; state.moving = null; }
+}
+bombBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); toggleBomb(); });
+// 실수로 팔지 않게 두 번 눌러야 팔림 (첫 번째 누르면 2.5초 동안 "정말?")
+const sellBtn = document.getElementById("sellBtn");
+let sellArm = null;
+sellBtn.addEventListener("click", (ev) => {
+  ev.currentTarget.blur();
+  const t = state.inspect;
+  if (sellArm && sellArm.t === t && animTime < sellArm.until) {
+    sellArm = null;
+    sellTower(t);
+  } else {
+    sellArm = { t, until: animTime + 2.5 };
+  }
+});
+
+// 일시정지·2배속
+const pauseBtn = document.getElementById("pauseBtn");
+const speedBtn = document.getElementById("speedBtn");
+let speed = 1;
+function togglePause() {
+  if (!state.over) state.paused = !state.paused;
+}
+function toggleSpeed() {
+  speed = speed === 1 ? 2 : 1;
+}
+pauseBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); togglePause(); });
+speedBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); toggleSpeed(); });
 moveBtn.addEventListener("click", (ev) => {
   ev.currentTarget.blur();
   state.moving = state.moving ? null : state.inspect;
@@ -2005,8 +2833,14 @@ function openMapPicker() {
     b.disabled = locked;
     b.classList.toggle("current", i === mapIndex);
     b.classList.toggle("locked", locked);
-    setText(b.querySelector(".stage-label"), `${locked ? "🔒" : i <= cleared ? "⭐" : "▶"} ${MAPS[i].num}`);
+    const s = stars[i] || (i <= cleared ? 1 : 0); // 별 기록이 생기기 전에 깬 스테이지는 1개로
+    let label = locked ? `🔒 ${MAPS[i].num}` : s ? `${MAPS[i].num} ${starText(s)}` : `▶ ${MAPS[i].num}`;
+    if (MAPS[i].endless) label = locked ? "🔒 어려움 5를 깨면 열려요" : `최고 ${Number(localStorage.getItem("nyang-endless-best")) || 0}웨이브`;
+    setText(b.querySelector(".stage-label"), label);
   });
+  let total = 0;
+  for (let i = 0; i < STAGE_COUNT; i++) total += stars[i] || (i <= cleared ? 1 : 0);
+  setText(document.getElementById("starTotal"), `⭐ ${total} / ${STAGE_COUNT * 3}`);
   overlay.classList.add("hidden");
   mapOverlay.classList.remove("hidden");
 }
@@ -2024,12 +2858,28 @@ document.getElementById("mapCloseBtn").addEventListener("click", () => {
   if (state.over) overlay.classList.remove("hidden"); // 게임이 끝난 화면에서 왔으면 결과 팝업으로 돌아감
 });
 
+// 소리 설정 팝업: 배경음악·효과음 따로 켜고 끄기
 const soundBtn = document.getElementById("soundBtn");
-soundBtn.textContent = Sound.isOn() ? "🔊" : "🔇";
+const soundOverlay = document.getElementById("soundOverlay");
+const musicToggle = document.getElementById("musicToggle");
+const sfxToggle = document.getElementById("sfxToggle");
+function updateSoundUI() {
+  const m = Sound.musicOn(), f = Sound.sfxOn();
+  soundBtn.textContent = m || f ? "🔊" : "🔇";
+  musicToggle.textContent = `🎵 배경음악: ${m ? "켜짐" : "꺼짐"}`;
+  musicToggle.classList.toggle("on", m);
+  sfxToggle.textContent = `🔔 효과음: ${f ? "켜짐" : "꺼짐"}`;
+  sfxToggle.classList.toggle("on", f);
+}
+updateSoundUI();
 soundBtn.addEventListener("click", () => {
   soundBtn.blur();
-  soundBtn.textContent = Sound.toggle() ? "🔊" : "🔇";
+  soundOverlay.classList.remove("hidden");
 });
+musicToggle.addEventListener("click", () => { Sound.toggleMusic(); updateSoundUI(); });
+sfxToggle.addEventListener("click", () => { Sound.toggleSfx(); updateSoundUI(); });
+document.getElementById("soundCloseBtn").addEventListener("click", () => soundOverlay.classList.add("hidden"));
+soundOverlay.addEventListener("click", (ev) => { if (ev.target === soundOverlay) soundOverlay.classList.add("hidden"); });
 
 // ===== 입력 =====
 function cellFromEvent(ev) {
@@ -2050,7 +2900,7 @@ canvas.addEventListener("pointerdown", (ev) => {
   canvas.setPointerCapture(ev.pointerId);
   const { c, r } = cellFromEvent(ev);
   state.hover = { c, r };
-  press = { tower: towerAt(c, r), c, r, dragging: false };
+  press = { tower: state.bombArmed ? null : towerAt(c, r), c, r, dragging: false }; // 폭탄 조준 중엔 고양이를 끌지 않음
 });
 
 canvas.addEventListener("pointermove", (ev) => {
@@ -2088,6 +2938,10 @@ canvas.addEventListener("contextmenu", (ev) => { ev.preventDefault(); cancelSele
 
 function tapCell(c, r) {
   if (state.over) return;
+  if (state.bombArmed) {
+    throwBomb(c * TILE + TILE / 2, r * TILE + TILE / 2);
+    return;
+  }
   const clicked = towerAt(c, r);
   if (state.moving) {
     // 옮기기 버튼을 누른 상태: 같은 고양이 = 취소, 다른 고양이 = 그 고양이 선택, 빈 칸 = 옮기기
@@ -2108,6 +2962,7 @@ function tapCell(c, r) {
 }
 
 function cancelSelection() {
+  if (state.bombArmed) { state.bombArmed = false; return; }
   if (state.moving) state.moving = null;
   else state.inspect = null;
 }
@@ -2117,6 +2972,12 @@ document.getElementById("restartBtn").addEventListener("click", resetGame);
 const towerKeys = Object.keys(TOWER_TYPES);
 // ev.code(자판 위치)로 판별: 한글 입력 상태에서는 ev.key가 "ㅕ"·"ㅡ"로 들어와 U·M을 못 알아봄
 window.addEventListener("keydown", (ev) => {
+  const startOverlay = document.getElementById("startOverlay");
+  if (!startOverlay.classList.contains("hidden")) {
+    // 시작 화면에서는 Space·Enter로 시작만 함 (뒤의 게임이 움직이지 않게)
+    if (ev.code === "Space" || ev.code === "Enter") { ev.preventDefault(); startOverlay.classList.add("hidden"); }
+    return;
+  }
   const digit = /^Digit([1-9])$/.exec(ev.code);
   const idx = digit ? Number(digit[1]) - 1 : -1;
   if (idx >= 0 && idx < towerKeys.length) {
@@ -2128,6 +2989,9 @@ window.addEventListener("keydown", (ev) => {
   if (ev.code === "Escape") cancelSelection();
   if (ev.code === "KeyU") upgradeTower(state.inspect);
   if (ev.code === "KeyM" && state.inspect) state.moving = state.moving ? null : state.inspect;
+  if (ev.code === "KeyP") togglePause();
+  if (ev.code === "KeyB") toggleBomb();
+  if (ev.code === "KeyF") toggleSpeed();
 });
 
 // ===== 메인 루프 =====
@@ -2137,25 +3001,42 @@ function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05); // 탭 전환 등으로 시간이 튀는 것 방지
   lastTime = now;
   animTime += dt;
-  update(dt);
+  if (!state.paused) for (let i = 0; i < speed; i++) update(dt); // 2배속 = 한 프레임에 두 번 진행
   draw();
   updateHUD();
   requestAnimationFrame(loop);
 }
 
-// 아이패드 홈 화면 아이콘: 치즈냥 그림으로 만들어 넣음
-(function addHomeScreenIcon() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 180;
+// 시작 화면: 고양이들 그림 + 선물 메시지
+(function setupStartScreen() {
+  const c = document.getElementById("startCats");
   const g = c.getContext("2d");
-  g.fillStyle = "#fdf6ec";
-  g.fillRect(0, 0, 180, 180);
-  drawCat(g, 90, 84, 150, TOWER_TYPES.cheese.look);
-  const link = document.createElement("link");
-  link.rel = "apple-touch-icon";
-  link.href = c.toDataURL("image/png");
-  document.head.appendChild(link);
+  const keys = Object.keys(TOWER_TYPES);
+  keys.forEach((k, i) => {
+    const x = 50 + i * ((c.width - 100) / (keys.length - 1));
+    drawCat(g, x, 100 + (i % 2 ? 12 : -6), 76, TOWER_TYPES[k].look, idlePose(TOWER_TYPES[k]));
+  });
+  if (GIFT.to) {
+    const el = document.getElementById("giftTo");
+    el.textContent = `💝 ${GIFT.to}에게`;
+    el.classList.remove("hidden");
+  }
+  if (GIFT.message) {
+    const el = document.getElementById("giftMessage");
+    el.textContent = GIFT.message;
+    el.classList.remove("hidden");
+  }
+  const startOverlay = document.getElementById("startOverlay");
+  document.getElementById("playBtn").addEventListener("click", (ev) => {
+    ev.currentTarget.blur();
+    startOverlay.classList.add("hidden");
+  });
 })();
+
+// 오프라인 실행: 한 번 인터넷으로 열면 그다음부터는 인터넷 없이도 열림
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* 지원 안 하는 환경은 그냥 온라인으로 */ });
+}
 
 resetGame();
 requestAnimationFrame(loop);
