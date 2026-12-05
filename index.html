@@ -12,14 +12,23 @@
   <style>
 * { box-sizing: border-box; }
 
+/* 게임 전체 너비: 화면 너비와 (화면 높이 - 위아래 줄) 중 작은 쪽에 맞춰 맵이 5:3으로 들어가게 */
+:root {
+  --w: min(calc(100vw - 24px), calc((100vh - 190px) * 5 / 3), 1000px);
+  --w: min(calc(100vw - 24px), calc((100dvh - 190px) * 5 / 3), 1000px);
+}
+
+html, body { overscroll-behavior: none; } /* 화면 끝을 당겨도 출렁이지 않게 */
+
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #fdf6ec;
   padding: 12px;
+  background: #fdf6ec;
   font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #4a3b2c;
   /* 아이패드: 길게 눌러도 글자 선택·메뉴가 뜨지 않게, 두 번 탭해도 확대되지 않게 */
@@ -30,67 +39,83 @@ body {
   touch-action: manipulation;
 }
 
-/* 아이패드에서 화면 끝을 당겨도 페이지 전체가 출렁이지 않게 */
-html, body { overscroll-behavior: none; }
+#app {
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-h1 { margin: 0 0 12px; font-size: 28px; }
-h2 { margin: 16px 0 8px; font-size: 16px; }
+button { font: inherit; cursor: pointer; }
 
-#main { display: flex; gap: 16px; align-items: flex-start; }
+.ico { width: 22px; height: 22px; vertical-align: middle; }
 
+/* ===== 위쪽 줄 ===== */
+#topbar { display: flex; align-items: center; gap: 12px; }
+#topbar h1 { margin: 0; font-size: 22px; white-space: nowrap; }
+.stats { display: flex; gap: 14px; margin-left: auto; }
+.stat { display: flex; align-items: center; gap: 4px; font-size: 17px; white-space: nowrap; }
+.stat .ico { width: 26px; height: 26px; }
+.actions { display: flex; gap: 8px; }
+
+#helpBtn {
+  width: 40px; height: 40px;
+  border: 2px solid #e6d3b8;
+  border-radius: 50%;
+  background: #fff;
+  color: #8b5e3c;
+  font-weight: bold;
+  font-size: 18px;
+}
+#startBtn {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #f5a623;
+  color: #fff;
+  font-weight: bold;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#startBtn:disabled { background: #ccc; cursor: default; }
+
+/* ===== 맵 ===== */
 #game {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 800px;
+  width: 100%;
   height: auto;
   border: 4px solid #8b5e3c;
   border-radius: 8px;
   cursor: pointer;
-  /* 게임판을 만질 때는 페이지가 스크롤·확대되지 않고 탭·끌기만 받음 */
+  /* 맵을 만질 때는 페이지가 스크롤·확대되지 않고 탭·끌기만 받음 */
   touch-action: none;
 }
 
-/* 가로 화면: 게임판을 화면 높이에 맞춰 키우고, 패널이 길면 패널 안에서만 스크롤 */
-@media (min-width: 1061px) {
-  #game {
-    flex: none;
-    max-width: none;
-    width: min(calc(100vw - 280px), calc((100vh - 80px) * 5 / 3), 1000px);
-    width: min(calc(100vw - 280px), calc((100dvh - 80px) * 5 / 3), 1000px);
-  }
-  #panel {
-    max-height: calc(100vh - 80px);
-    max-height: calc(100dvh - 80px);
-    overflow-y: auto;
-  }
+/* ===== 아래 줄: 고양이 상점 ===== */
+#bottom { min-height: 76px; }
+#shop {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
-
-#panel {
-  flex: 0 0 220px;
-  background: #fff;
-  border: 2px solid #e6d3b8;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.stats div { font-size: 15px; margin-bottom: 4px; }
-
 .shop-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 6px;
-  padding: 6px 8px;
+  gap: 6px;
+  min-height: 72px;
+  padding: 4px 6px;
   border: 2px solid #e6d3b8;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fffaf2;
+  color: inherit;
   text-align: left;
-  font: inherit;
-  cursor: pointer;
 }
 .shop-item .icon { width: 44px; height: 44px; flex-shrink: 0; }
-.shop-item .info { font-size: 12px; line-height: 1.4; }
+.shop-item .info { min-width: 0; font-size: 12px; line-height: 1.35; }
+.shop-item .name { font-size: 13px; font-weight: bold; }
+.shop-item .cost { white-space: nowrap; font-weight: bold; color: #c46f00; }
+.shop-item .cost .ico { width: 18px; height: 18px; }
+.shop-item .desc { display: block; color: #7a6a58; font-size: 11px; }
 .shop-item .air {
   padding: 0 4px;
   border-radius: 4px;
@@ -103,125 +128,140 @@ h2 { margin: 16px 0 8px; font-size: 16px; }
 .shop-item.selected { border-color: #f5a623; background: #fff1d6; }
 .shop-item.poor { opacity: 0.5; }
 
+/* ===== 아래 줄: 선택한 고양이 정보 (상점 자리에 대신 뜸) ===== */
 #catInfo {
-  margin-top: 10px;
-  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 6px 10px;
   border: 2px solid #ffc93c;
   border-radius: 8px;
   background: #fffbea;
 }
-#catInfo.hidden { display: none; }
-.cat-title { font-size: 15px; margin-bottom: 6px; }
+#catInfo.hidden, #shop.hidden { display: none; }
+#infoIcon { width: 56px; height: 56px; flex-shrink: 0; }
+.info-main { flex: 1; min-width: 0; }
+.cat-title { font-size: 16px; margin-bottom: 4px; }
 #infoLevel { color: #e08a00; font-weight: bold; }
-#infoStats { width: 100%; font-size: 12px; border-collapse: collapse; }
-#infoStats td { padding: 1px 0; }
-#infoStats td:last-child { text-align: right; }
+#infoStats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
 #infoStats .next { color: #2e9d4f; font-weight: bold; }
-#infoStats .note td { color: #c48a00; text-align: left; }
+#infoStats .note { color: #c48a00; }
 
-#upgradeBtn, #moveBtn {
-  width: 100%;
-  margin-top: 6px;
-  padding: 7px;
+#upgradeBtn, #moveBtn, #closeInfoBtn {
+  height: 52px;
   border: none;
-  border-radius: 6px;
-  font: inherit;
+  border-radius: 8px;
   font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
+  white-space: nowrap;
 }
-#upgradeBtn { background: #4caf50; color: #fff; }
+#upgradeBtn { padding: 0 16px; background: #4caf50; color: #fff; font-size: 15px; }
+#upgradeBtn .ico { width: 20px; height: 20px; }
 #upgradeBtn:disabled { background: #ccc; cursor: default; }
-#moveBtn { background: #e6d3b8; color: #4a3b2c; }
+#moveBtn { padding: 0 14px; background: #e6d3b8; color: #4a3b2c; font-size: 14px; }
+#closeInfoBtn { width: 44px; background: transparent; color: #8a7a68; font-size: 20px; }
 
-#startBtn, #restartBtn {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background: #f5a623;
-  color: #fff;
-  font: inherit;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-}
-#startBtn:disabled { background: #ccc; cursor: default; }
-
-.help { font-size: 12px; color: #8a7a68; line-height: 1.5; }
-kbd {
-  padding: 0 4px;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  background: #f5f5f5;
-  font-size: 11px;
-}
-
-#overlay {
+/* ===== 팝업 (도움말, 승리/패배) ===== */
+.overlay {
   position: fixed;
   inset: 0;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 16px;
   background: rgba(0, 0, 0, 0.45);
 }
-#overlay.hidden { display: none; }
-#overlay .box {
-  width: 300px;
+.overlay.hidden { display: none; }
+.overlay .box {
+  width: 320px;
+  max-width: 100%;
   padding: 24px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fff;
   text-align: center;
 }
-#overlay h2 { font-size: 24px; margin-top: 0; }
+.overlay .box.help { width: 460px; text-align: left; }
+.overlay h2 { font-size: 22px; margin-top: 0; }
+.help ul { padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.overlay .box button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #f5a623;
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
+}
+kbd {
+  padding: 0 4px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #f5f5f5;
+  font-size: 12px;
+}
 
-/* 세로 화면(아이패드 세로 등): 게임판 아래에 패널을 넓게 배치 */
-@media (max-width: 1060px) {
-  #main { flex-direction: column; align-items: center; }
-  #game { width: 100%; }
-  #panel { flex: none; width: 100%; max-width: 800px; }
-  #shop {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 6px;
-  }
-  .shop-item { margin-bottom: 0; }
+/* 좁은 화면(휴대폰 등): 제목을 줄이고 상점은 옆으로 밀어서 보기 */
+@media (max-width: 700px) {
+  #topbar h1 { font-size: 16px; }
+  .stats { gap: 8px; }
+  .stat { font-size: 14px; }
+  #shop { grid-template-columns: repeat(5, 150px); overflow-x: auto; }
+  #catInfo { flex-wrap: wrap; }
 }
 </style>
 </head>
 <body>
   <div id="app">
-    <h1>🐱 냥냥 디펜스</h1>
-    <div id="main">
-      <canvas id="game" width="800" height="480"></canvas>
-      <aside id="panel">
-        <div class="stats">
-          <div>🥫 참치캔 <b id="hp"></b></div>
-          <div>🍬 츄르 <b id="churu"></b></div>
-          <div>🌊 웨이브 <b id="wave"></b></div>
-        </div>
-        <h2>고양이 배치</h2>
-        <div id="shop"></div>
-        <div id="catInfo" class="hidden">
-          <div class="cat-title"><b id="infoName"></b> <span id="infoLevel"></span></div>
-          <table id="infoStats"></table>
-          <button id="upgradeBtn"></button>
-          <button id="moveBtn"></button>
-        </div>
+    <header id="topbar">
+      <h1>🐱 냥냥 디펜스</h1>
+      <div class="stats">
+        <span class="stat" title="참치캔"><img class="ico tuna-ico" alt="참치캔"><b id="hp"></b></span>
+        <span class="stat" title="츄르"><img class="ico churu-ico" alt="츄르"><b id="churu"></b></span>
+        <span class="stat" title="웨이브">🌊 <b id="wave"></b></span>
+      </div>
+      <div class="actions">
+        <button id="helpBtn" aria-label="하는 법">?</button>
         <button id="startBtn">웨이브 시작 ▶</button>
-        <p class="help">
-          고양이를 고르고 빈 바닥을 눌러 배치하세요.<br>
-          놓은 고양이를 누르면 강화할 수 있어요. 다시 누르면 선택 해제.<br>
-          고양이를 꾹 누른 채 다른 칸으로 끌면 옮겨져요. (무료)<br>
-          🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.<br>
-          키보드 단축키: <kbd>1</kbd>~<kbd>5</kbd> 고양이 선택, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작
-        </p>
-      </aside>
+      </div>
+    </header>
+
+    <canvas id="game" width="800" height="480"></canvas>
+
+    <!-- 맵 아래 한 줄: 평소엔 고양이 상점, 놓인 고양이를 누르면 그 고양이 정보 -->
+    <div id="bottom">
+      <div id="shop"></div>
+      <div id="catInfo" class="hidden">
+        <canvas id="infoIcon" width="112" height="112"></canvas>
+        <div class="info-main">
+          <div class="cat-title"><b id="infoName"></b> <span id="infoLevel"></span></div>
+          <div id="infoStats"></div>
+        </div>
+        <button id="upgradeBtn"></button>
+        <button id="moveBtn"></button>
+        <button id="closeInfoBtn" aria-label="닫기">✕</button>
+      </div>
     </div>
   </div>
 
-  <div id="overlay" class="hidden">
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="box help">
+      <h2>🐱 하는 법</h2>
+      <ul>
+        <li>아래에서 고양이를 고르고, 맵의 빈 바닥을 누르면 배치돼요.</li>
+        <li>놓인 고양이를 누르면 강화할 수 있어요. 다시 누르면 닫혀요.</li>
+        <li>고양이를 꾹 누른 채 다른 칸으로 끌면 옮겨져요. (무료)</li>
+        <li>쥐들이 <img class="ico tuna-ico" alt="참치캔"> 참치캔을 모두 가져가면 져요. 적을 잡으면 <img class="ico churu-ico" alt="츄르"> 츄르를 받아요.</li>
+        <li>🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.</li>
+        <li>5·10웨이브엔 보스 로봇청소기가 털뭉치를 빨아들여요. 검은냥·뚱냥이 효과적이에요.</li>
+        <li>키보드: <kbd>1</kbd>~<kbd>5</kbd> 고양이 선택, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>Esc</kbd> 취소</li>
+      </ul>
+      <button id="helpCloseBtn">알겠어요</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay hidden">
     <div class="box">
       <h2 id="overlayTitle"></h2>
       <p id="overlayText"></p>
@@ -361,6 +401,19 @@ const shopEl = document.getElementById("shop");
 const startBtn = document.getElementById("startBtn");
 const overlay = document.getElementById("overlay");
 
+// 참치캔·츄르 그림을 이미지로 만들어 화면 위쪽 숫자 옆, 상점 가격 등에 씀
+function iconURL(draw) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  draw(c.getContext("2d"));
+  return c.toDataURL("image/png");
+}
+const TUNA_URL = iconURL((g) => drawTunaCan(g, 32, 30, 62));
+const CHURU_URL = iconURL((g) => drawChuru(g, 32, 32, 62));
+const churuImg = `<img class="ico" src="${CHURU_URL}" alt="츄르">`;
+document.querySelectorAll(".tuna-ico").forEach((img) => { img.src = TUNA_URL; });
+document.querySelectorAll(".churu-ico").forEach((img) => { img.src = CHURU_URL; });
+
 const shopButtons = {};
 for (const [key, t] of Object.entries(TOWER_TYPES)) {
   const btn = document.createElement("button");
@@ -374,7 +427,8 @@ for (const [key, t] of Object.entries(TOWER_TYPES)) {
   drawCat(ictx, 22, 22, 38, t.look, idlePose(t));
   btn.appendChild(icon);
   btn.insertAdjacentHTML("beforeend",
-    `<span class="info"><b>${t.name}</b> · 🍬${t.cost}${t.antiAir ? ' <span class="air">공중 OK</span>' : ""}<br>${t.desc}</span>`);
+    `<span class="info"><span class="name">${t.name}</span> <span class="cost">${churuImg}${t.cost}</span>` +
+    `${t.antiAir ? ' <span class="air">공중 OK</span>' : ""}<span class="desc">${t.desc}</span></span>`);
   btn.addEventListener("click", () => {
     btn.blur(); // 포커스가 남으면 Space가 버튼을 눌러버림
     state.selected = key;
@@ -528,7 +582,7 @@ function hurt(e, dmg) {
   if (e.hp <= 0) {
     e.dead = true;
     state.churu += e.def.reward;
-    state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${e.def.reward}`, life: 0.8 });
+    state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${e.def.reward}`, icon: "churu", life: 0.8 });
   }
 }
 
@@ -591,7 +645,7 @@ function update(dt) {
     if (e.seg >= last && !e.dead) {
       e.dead = true;
       state.hp -= e.def.bite;
-      if (e.def.bite > 1) state.effects.push({ kind: "text", x: e.x - 20, y: e.y - 20, text: `-${e.def.bite}🥫`, life: 1.2 });
+      if (e.def.bite > 1) state.effects.push({ kind: "text", x: e.x - 20, y: e.y - 20, text: `-${e.def.bite}`, icon: "tuna", life: 1.2 });
     }
   }
 
@@ -681,7 +735,7 @@ function update(dt) {
       state.churu += WAVE_CLEAR_BONUS;
       state.effects.push({
         kind: "text", x: canvas.width / 2, y: canvas.height / 2,
-        text: `웨이브 클리어! +${WAVE_CLEAR_BONUS}`, life: 1.5,
+        text: `웨이브 클리어! +${WAVE_CLEAR_BONUS}`, icon: "churu", life: 1.5,
       });
     }
   }
@@ -770,7 +824,7 @@ function draw() {
 
   // 쥐구멍과 참치캔
   drawEmoji("🕳️", TILE / 2, PATH_PX[0].y, 30);
-  drawEmoji("🥫", PATH_PX[PATH_PX.length - 1].x, PATH_PX[PATH_PX.length - 1].y, 32);
+  drawTunaCan(ctx, PATH_PX[PATH_PX.length - 1].x, PATH_PX[PATH_PX.length - 1].y, 36);
 
   // 뚱냥·페르시안 오라
   for (const t of state.towers) {
@@ -870,7 +924,17 @@ function draw() {
       ctx.font = "bold 16px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#8b5e3c";
-      ctx.fillText(f.text, f.x, f.y);
+      if (f.icon) {
+        // 글자 오른쪽에 츄르·참치캔 그림을 붙임
+        const w = ctx.measureText(f.text).width;
+        const x0 = f.x - 10;
+        ctx.fillText(f.text, x0, f.y);
+        const ix = x0 + w / 2 + 11, iy = f.y - 2;
+        if (f.icon === "churu") drawChuru(ctx, ix, iy, 22);
+        else drawTunaCan(ctx, ix, iy, 22);
+      } else {
+        ctx.fillText(f.text, f.x, f.y);
+      }
     }
   }
   ctx.globalAlpha = 1;
@@ -909,6 +973,129 @@ function drawEnemy(e) {
   ctx.fillRect(e.x - barW / 2, barY, barW, e.def.boss ? 6 : 4);
   ctx.fillStyle = ratio > 0.5 ? "#4caf50" : ratio > 0.25 ? "#ffb300" : "#e53935";
   ctx.fillRect(e.x - barW / 2, barY, barW * ratio, e.def.boss ? 6 : 4);
+}
+
+// 참치캔: 납작한 은색 캔에 파란 라벨, 물고기 그림, 뚜껑 따개. 40px 기준으로 그린 뒤 size에 맞게 키움
+function drawTunaCan(g, x, y, size) {
+  const s = size / 40;
+  const rx = 17, ry = 6, top = -5, bottom = 8;
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.lineJoin = "round";
+
+  // 그림자
+  g.fillStyle = "rgba(0,0,0,0.15)";
+  g.beginPath(); g.ellipse(0, bottom + 5, rx + 1, 4, 0, 0, TAU); g.fill();
+
+  // 옆면 = 파란 라벨
+  const sidePath = () => {
+    g.beginPath();
+    g.moveTo(-rx, top); g.lineTo(-rx, bottom);
+    g.ellipse(0, bottom, rx, ry, 0, Math.PI, 0, true);
+    g.lineTo(rx, top); g.closePath();
+  };
+  const side = g.createLinearGradient(-rx, 0, rx, 0);
+  side.addColorStop(0, "#1a4f9e"); side.addColorStop(0.35, "#2f7ae0"); side.addColorStop(1, "#163f80");
+  g.fillStyle = side;
+  sidePath(); g.fill();
+
+  // 라벨 무늬: 흰 물결, 물고기
+  g.save();
+  sidePath(); g.clip();
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-rx, 9);
+  for (let i = -rx; i <= rx; i += 6) g.quadraticCurveTo(i + 1.5, 6.5, i + 3, 9), g.quadraticCurveTo(i + 4.5, 11.5, i + 6, 9);
+  g.stroke();
+  g.fillStyle = "#e6f0ff";
+  g.beginPath(); g.ellipse(1, 2.5, 7, 2.8, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(-5, 2.5); g.lineTo(-9.5, -0.5); g.lineTo(-9.5, 5.5); g.closePath(); g.fill();
+  g.fillStyle = "#e0533d"; // 빨간 띠
+  g.fillRect(-rx, top, 2 * rx, 2.2);
+  g.fillStyle = "#163f80";
+  g.beginPath(); g.arc(5.5, 2, 0.8, 0, TAU); g.fill();
+  // 반짝임
+  g.fillStyle = "rgba(255,255,255,0.25)";
+  g.fillRect(-12, top, 3, bottom - top + 6);
+  g.restore();
+
+  g.strokeStyle = "#7d8792";
+  g.lineWidth = 1.3;
+  sidePath(); g.stroke();
+
+  // 뚜껑 (은색)
+  const lid = g.createLinearGradient(-rx, top, rx, top);
+  lid.addColorStop(0, "#f3f5f8"); lid.addColorStop(0.6, "#c9d0d8"); lid.addColorStop(1, "#a7b0bb");
+  g.fillStyle = lid;
+  g.beginPath(); g.ellipse(0, top, rx, ry, 0, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "#a0a9b4";
+  g.lineWidth = 1;
+  g.beginPath(); g.ellipse(0, top, rx - 3, ry - 2, 0, 0, TAU); g.stroke();
+  // 따개 고리
+  g.strokeStyle = "#87919d";
+  g.lineWidth = 1.6;
+  g.beginPath(); g.ellipse(6, top - 0.3, 4.5, 2.2, 0, 0, TAU); g.stroke();
+  g.fillStyle = "#97a1ad";
+  g.beginPath(); g.arc(1.2, top, 1.2, 0, TAU); g.fill();
+  g.restore();
+}
+
+// 츄르: 대각선으로 놓인 길쭉한 스틱 파우치. 양 끝은 톱니 모양으로 봉해져 있고, 위쪽 끝에서 츄르가 살짝 나옴
+function drawChuru(g, x, y, size) {
+  const s = size / 40;
+  const L = 17, W = 5.6; // 반 길이, 반 두께
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  g.rotate(-0.75);
+  g.lineJoin = "round";
+
+  // 짜낸 츄르 (위쪽 끝)
+  g.fillStyle = "#f4c98e";
+  g.strokeStyle = "#c98f45";
+  g.lineWidth = 0.9;
+  g.beginPath(); g.ellipse(L + 2.6, 0, 3.2, 2.5, 0, 0, TAU); g.fill(); g.stroke();
+
+  // 몸통
+  const body = g.createLinearGradient(0, -W, 0, W);
+  body.addColorStop(0, "#fff2c2"); body.addColorStop(0.45, "#ffd257"); body.addColorStop(1, "#f0a91c");
+  g.fillStyle = body;
+  g.strokeStyle = "#c07a00";
+  g.lineWidth = 1;
+  g.beginPath(); g.rect(-L + 5, -W, 2 * L - 10, 2 * W); g.fill(); g.stroke();
+
+  // 양 끝 톱니 실링
+  for (const side of [-1, 1]) {
+    const x0 = side * (L - 5), x1 = side * L;
+    g.fillStyle = "#fff6df";
+    g.beginPath();
+    g.moveTo(x0, -W);
+    for (let k = 0, yy = -W; yy <= W + 0.01; k++, yy += 1.53) g.lineTo(k % 2 ? x1 - side * 1.3 : x1, yy);
+    g.lineTo(x0, W);
+    g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(192,122,0,0.45)";
+    g.lineWidth = 0.6;
+    for (let k = 1; k <= 3; k++) {
+      const xx = x0 + side * k * 1.1;
+      g.beginPath(); g.moveTo(xx, -W + 0.6); g.lineTo(xx, W - 0.6); g.stroke();
+    }
+    g.strokeStyle = "#c07a00";
+    g.lineWidth = 1;
+  }
+
+  // 가운데 빨간 상표 띠와 흰 글씨
+  g.fillStyle = "#e23b3b";
+  g.beginPath(); g.rect(-6.5, -W + 0.6, 13, 2 * W - 1.2); g.fill();
+  g.fillStyle = "#ffffff";
+  g.font = "bold 6.4px sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("츄르", 0, 0.3);
+  // 반짝임
+  g.fillStyle = "rgba(255,255,255,0.55)";
+  g.fillRect(-L + 6, -W + 0.8, 2 * L - 12, 1.1);
+  g.restore();
 }
 
 // 회색 비둘기 (오른쪽을 보고 날갯짓). 🕊️ 이모지는 하얘서 바닥에 묻혀 직접 그림
@@ -1266,10 +1453,23 @@ function drawRange(x, y, range, color) {
   ctx.beginPath(); ctx.arc(x, y, range, 0, TAU); ctx.fill(); ctx.stroke();
 }
 
+// 내용이 바뀔 때만 DOM을 고침. 매 프레임 버튼 글자를 다시 쓰면
+// 아이패드 Safari가 손가락이 닿아 있는 버튼의 탭을 무시해서 강화 버튼이 안 눌렸음
+function setText(el, s) {
+  s = String(s);
+  if (el.textContent !== s) el.textContent = s;
+}
+function setHTML(el, s) {
+  if (el.dataset.html !== s) {
+    el.innerHTML = s;
+    el.dataset.html = s;
+  }
+}
+
 function updateHUD() {
-  hpEl.textContent = state.hp;
-  churuEl.textContent = state.churu;
-  waveEl.textContent = `${state.waveIndex} / ${WAVES.length}`;
+  setText(hpEl, state.hp);
+  setText(churuEl, state.churu);
+  setText(waveEl, `${state.waveIndex} / ${WAVES.length}`);
   startBtn.disabled = state.waveActive || state.over || state.waveIndex >= WAVES.length;
   for (const [key, btn] of Object.entries(shopButtons)) {
     btn.classList.toggle("selected", key === state.selected);
@@ -1285,7 +1485,8 @@ const infoLevelEl = document.getElementById("infoLevel");
 const infoStatsEl = document.getElementById("infoStats");
 const upgradeBtn = document.getElementById("upgradeBtn");
 const moveBtn = document.getElementById("moveBtn");
-let lastStatsHtml = "";
+const infoIcon = document.getElementById("infoIcon");
+let infoIconKey = "";
 
 // [이름, 값을 구하는 함수] 목록. 강화 전·후 값을 나란히 보여줌
 function statRows(t) {
@@ -1310,36 +1511,44 @@ function statRows(t) {
   return rows;
 }
 
+// 맵 아래 줄: 고양이를 선택하면 상점 대신 그 고양이 정보를 보여줌
 function updateCatInfo() {
   const t = state.inspect;
   catInfoEl.classList.toggle("hidden", !t);
+  shopEl.classList.toggle("hidden", !!t);
   if (!t) return;
   const maxed = t.level >= MAX_LEVEL;
-  infoNameEl.textContent = t.type.name;
-  infoLevelEl.textContent = `Lv.${t.level}${maxed ? " (최대)" : ""}`;
+  setText(infoNameEl, t.type.name);
+  setText(infoLevelEl, `Lv.${t.level}${maxed ? " (최대)" : ""}`);
+
+  const key = t.type.name + t.level;
+  if (key !== infoIconKey) {
+    const g = infoIcon.getContext("2d");
+    g.clearRect(0, 0, infoIcon.width, infoIcon.height);
+    drawCat(g, 56, 54, 84, t.type.look, { ...idlePose(t.type), level: t.level });
+    infoIconKey = key;
+  }
 
   const next = { type: t.type, level: t.level + 1 };
   let html = statRows(t).map(([label, f]) => {
     const now = f(t);
     const after = maxed ? "" : f(next);
     const value = !after || after === now ? now : `${now} → <span class="next">${after}</span>`;
-    return `<tr><td>${label}</td><td>${value}</td></tr>`;
+    return `<span>${label} <b>${value}</b></span>`;
   }).join("");
-  if (t.buff > 1) html += `<tr class="note"><td colspan="2">★ 페르시안 응원 중 (공격력 ×${t.buff.toFixed(1)})</td></tr>`;
-  if (html !== lastStatsHtml) {
-    infoStatsEl.innerHTML = html;
-    lastStatsHtml = html;
-  }
+  if (t.buff > 1) html += `<span class="note">★ 페르시안 응원 중 (공격력 ×${t.buff.toFixed(1)})</span>`;
+  setHTML(infoStatsEl, html);
 
   if (maxed) {
-    upgradeBtn.textContent = "최대 레벨이에요";
+    setHTML(upgradeBtn, "최대 레벨");
     upgradeBtn.disabled = true;
   } else {
     const cost = upgradeCost(t);
-    upgradeBtn.textContent = `⬆ 강화 Lv.${t.level + 1}  🍬${cost}`;
-    upgradeBtn.disabled = state.over || state.churu < cost;
+    const poor = state.churu < cost;
+    setHTML(upgradeBtn, `${poor ? "츄르 부족" : "⬆ 강화"} ${churuImg}${cost}`);
+    upgradeBtn.disabled = state.over || poor;
   }
-  moveBtn.textContent = state.moving === t ? "옮길 빈 칸을 클릭하세요" : "↔ 옮기기";
+  setText(moveBtn, state.moving === t ? "빈 칸을 누르세요" : "↔ 옮기기");
 }
 
 upgradeBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect); });
@@ -1347,6 +1556,20 @@ moveBtn.addEventListener("click", (ev) => {
   ev.currentTarget.blur();
   state.moving = state.moving ? null : state.inspect;
 });
+document.getElementById("closeInfoBtn").addEventListener("click", (ev) => {
+  ev.currentTarget.blur();
+  state.moving = null;
+  state.inspect = null;
+});
+
+// 하는 법 팝업
+const helpOverlay = document.getElementById("helpOverlay");
+document.getElementById("helpBtn").addEventListener("click", (ev) => {
+  ev.currentTarget.blur();
+  helpOverlay.classList.remove("hidden");
+});
+document.getElementById("helpCloseBtn").addEventListener("click", () => helpOverlay.classList.add("hidden"));
+helpOverlay.addEventListener("click", (ev) => { if (ev.target === helpOverlay) helpOverlay.classList.add("hidden"); });
 
 // ===== 입력 =====
 function cellFromEvent(ev) {
