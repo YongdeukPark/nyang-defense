@@ -230,14 +230,18 @@ button { font: inherit; cursor: pointer; }
 #infoStats .next { color: #2e9d4f; font-weight: bold; }
 #infoStats .note { color: #c48a00; }
 .info-buttons { display: flex; gap: 6px; }
+/* 자리가 모자라면(카드가 좁거나 "정말? +1400"처럼 글자가 길 때) 버튼이 줄어들고 두 줄로 바뀜 → 카드 밖으로 안 나감 */
 #upgradeBtn, #moveBtn, #sellBtn {
+  min-width: 0;
   height: 44px;
   border: none;
   border-radius: 8px;
   font-weight: bold;
-  white-space: nowrap;
+  line-height: 1.1;
+  word-break: keep-all;
 }
-#upgradeBtn { flex: 1; background: #4caf50; color: #fff; font-size: 14px; }
+#upgradeBtn { flex: 1 1 auto; background: #4caf50; color: #fff; font-size: 14px; }
+#moveBtn, #sellBtn { flex: 0 1 auto; }
 #upgradeBtn .ico { width: 20px; height: 20px; }
 #upgradeBtn:disabled { background: #ccc; cursor: default; }
 #moveBtn, #sellBtn { padding: 0 10px; background: #e6d3b8; color: #4a3b2c; font-size: 13px; }
