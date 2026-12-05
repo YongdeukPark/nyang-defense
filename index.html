@@ -30,6 +30,9 @@ body {
   touch-action: manipulation;
 }
 
+/* 아이패드에서 화면 끝을 당겨도 페이지 전체가 출렁이지 않게 */
+html, body { overscroll-behavior: none; }
+
 h1 { margin: 0 0 12px; font-size: 28px; }
 h2 { margin: 16px 0 8px; font-size: 16px; }
 
@@ -43,6 +46,23 @@ h2 { margin: 16px 0 8px; font-size: 16px; }
   border: 4px solid #8b5e3c;
   border-radius: 8px;
   cursor: pointer;
+  /* 게임판을 만질 때는 페이지가 스크롤·확대되지 않고 탭·끌기만 받음 */
+  touch-action: none;
+}
+
+/* 가로 화면: 게임판을 화면 높이에 맞춰 키우고, 패널이 길면 패널 안에서만 스크롤 */
+@media (min-width: 1061px) {
+  #game {
+    flex: none;
+    max-width: none;
+    width: min(calc(100vw - 280px), calc((100vh - 80px) * 5 / 3), 1000px);
+    width: min(calc(100vw - 280px), calc((100dvh - 80px) * 5 / 3), 1000px);
+  }
+  #panel {
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+  }
 }
 
 #panel {
@@ -192,7 +212,8 @@ kbd {
         <button id="startBtn">웨이브 시작 ▶</button>
         <p class="help">
           고양이를 고르고 빈 바닥을 눌러 배치하세요.<br>
-          놓은 고양이를 누르면 강화하거나 옮길 수 있어요. 다시 누르면 선택 해제. (옮기기 무료)<br>
+          놓은 고양이를 누르면 강화할 수 있어요. 다시 누르면 선택 해제.<br>
+          고양이를 꾹 누른 채 다른 칸으로 끌면 옮겨져요. (무료)<br>
           🕊️ 비둘기는 '공중 OK' 고양이만 잡을 수 있어요.<br>
           키보드 단축키: <kbd>1</kbd>~<kbd>5</kbd> 고양이 선택, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작
         </p>
@@ -1336,35 +1357,72 @@ function cellFromEvent(ev) {
   return { c: Math.floor(x / TILE), r: Math.floor(y / TILE) };
 }
 
-canvas.addEventListener("mousemove", (ev) => {
+// 마우스·터치·펜을 pointer 이벤트 하나로 처리
+// - 탭(클릭): 빈 칸 = 고양이 배치, 고양이 = 선택/해제
+// - 고양이를 누른 채 다른 칸으로 끌기 = 옮기기
+let press = null; // { tower, c, r, dragging } 누르고 있는 동안만 존재
+
+canvas.addEventListener("pointerdown", (ev) => {
+  if (ev.button !== 0 || state.over) return;
+  canvas.setPointerCapture(ev.pointerId);
+  const { c, r } = cellFromEvent(ev);
+  state.hover = { c, r };
+  press = { tower: towerAt(c, r), c, r, dragging: false };
+});
+
+canvas.addEventListener("pointermove", (ev) => {
   state.hover = cellFromEvent(ev);
+  if (press && press.tower && !press.dragging && (state.hover.c !== press.c || state.hover.r !== press.r)) {
+    // 고양이를 누른 채 다른 칸으로 손가락이 넘어가면 끌기 시작
+    press.dragging = true;
+    state.moving = press.tower;
+    state.inspect = press.tower;
+  }
   canvas.style.cursor = state.moving ? "grabbing" : "pointer";
 });
-canvas.addEventListener("mouseleave", () => { state.hover = null; });
-// 터치(아이패드)에는 마우스 올리기가 없으니, 탭한 뒤 미리보기가 남지 않게 지움
+
 canvas.addEventListener("pointerup", (ev) => {
-  if (ev.pointerType !== "mouse") setTimeout(() => { state.hover = null; }, 0);
-});
-canvas.addEventListener("click", (ev) => {
-  if (state.over) return;
+  if (!press) return;
   const { c, r } = cellFromEvent(ev);
+  const p = press;
+  press = null;
+  if (p.dragging) {
+    if (canPlace(c, r)) moveTower(p.tower, c, r);
+    else state.moving = null; // 놓을 수 없는 칸이면 제자리로
+  } else {
+    tapCell(c, r);
+  }
+  if (ev.pointerType !== "mouse") state.hover = null; // 터치는 손을 떼면 미리보기를 지움
+});
+
+canvas.addEventListener("pointercancel", () => {
+  if (press && press.dragging) state.moving = null;
+  press = null;
+  state.hover = null;
+});
+canvas.addEventListener("pointerleave", (ev) => { if (!press && ev.pointerType === "mouse") state.hover = null; });
+canvas.addEventListener("contextmenu", (ev) => { ev.preventDefault(); cancelSelection(); });
+
+function tapCell(c, r) {
+  if (state.over) return;
   const clicked = towerAt(c, r);
   if (state.moving) {
-    // 옮기는 중: 같은 고양이 클릭 = 취소, 다른 고양이 = 그 고양이 선택, 빈 칸 = 옮기기
+    // 옮기기 버튼을 누른 상태: 같은 고양이 = 취소, 다른 고양이 = 그 고양이 선택, 빈 칸 = 옮기기
     if (clicked === state.moving) state.moving = null;
     else if (clicked) { state.moving = null; state.inspect = clicked; }
     else if (canPlace(c, r)) moveTower(state.moving, c, r);
     return;
   }
   if (clicked) {
-    // 놓인 고양이 클릭 = 선택(정보 카드), 한 번 더 클릭 = 선택 해제
+    // 놓인 고양이 탭 = 선택(정보 카드), 한 번 더 탭 = 선택 해제
     state.inspect = clicked === state.inspect ? null : clicked;
-  } else {
+  } else if (state.inspect) {
+    // 고양이를 선택한 상태에서 빈 칸 탭 = 선택만 해제 (실수로 새 고양이를 사지 않게)
     state.inspect = null;
+  } else {
     placeTower(c, r);
   }
-});
-canvas.addEventListener("contextmenu", (ev) => { ev.preventDefault(); cancelSelection(); });
+}
 
 function cancelSelection() {
   if (state.moving) state.moving = null;
@@ -1374,17 +1432,19 @@ startBtn.addEventListener("click", startWave);
 document.getElementById("restartBtn").addEventListener("click", resetGame);
 
 const towerKeys = Object.keys(TOWER_TYPES);
+// ev.code(자판 위치)로 판별: 한글 입력 상태에서는 ev.key가 "ㅕ"·"ㅡ"로 들어와 U·M을 못 알아봄
 window.addEventListener("keydown", (ev) => {
-  const idx = Number(ev.key) - 1;
+  const digit = /^Digit([1-9])$/.exec(ev.code);
+  const idx = digit ? Number(digit[1]) - 1 : -1;
   if (idx >= 0 && idx < towerKeys.length) {
     state.selected = towerKeys[idx];
     state.moving = null;
     state.inspect = null;
   }
   if (ev.code === "Space") { ev.preventDefault(); startWave(); }
-  if (ev.key === "Escape") cancelSelection();
-  if (ev.key === "u" || ev.key === "U") upgradeTower(state.inspect);
-  if ((ev.key === "m" || ev.key === "M") && state.inspect) state.moving = state.moving ? null : state.inspect;
+  if (ev.code === "Escape") cancelSelection();
+  if (ev.code === "KeyU") upgradeTower(state.inspect);
+  if (ev.code === "KeyM" && state.inspect) state.moving = state.moving ? null : state.inspect;
 });
 
 // ===== 메인 루프 =====
