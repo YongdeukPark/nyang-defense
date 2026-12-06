@@ -229,6 +229,7 @@ button { font: inherit; cursor: pointer; }
 #infoStats { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 2px 0 8px; font-size: 12px; }
 #infoStats .next { color: #2e9d4f; font-weight: bold; }
 #infoStats .note { color: #c48a00; }
+#infoStats .skill { width: 100%; color: #7a5a3a; font-weight: bold; } /* 이 고양이의 기술 */
 .info-buttons { display: flex; gap: 6px; }
 /* 자리가 모자라면(카드가 좁거나 "정말? +1400"처럼 글자가 길 때) 버튼이 줄어들고 두 줄로 바뀜 → 카드 밖으로 안 나감 */
 #upgradeBtn, #moveBtn, #sellBtn {
@@ -1515,6 +1516,7 @@ for (const [key, t] of Object.entries(TOWER_TYPES)) {
   btn.addEventListener("click", () => {
     btn.blur(); // 포커스가 남으면 Space가 버튼을 눌러버림
     state.selected = key;
+    showCatTip(key);
     state.moving = null;
     state.inspect = null;
   });
@@ -3060,7 +3062,9 @@ function updateCatInfo() {
   setText(infoLevelEl, `Lv.${t.level}${maxed ? " (최대)" : ""}`);
 
   const next = { type: t.type, level: t.level + 1 };
-  let html = statRows(t).map(([label, f]) => {
+  const skill = t.branch ? `${t.type.desc} · ${BRANCHES[t.typeKey][t.branch].desc}` : t.type.desc;
+  let html = `<span class="skill">${skill}${t.type.antiAir ? " · 공중 OK" : ""}</span>`;
+  html += statRows(t).map(([label, f]) => {
     const now = f(t);
     const after = maxed || choose ? "" : f(next); // 갈림길에서는 고른 쪽에 따라 달라서 미리보기 생략
     const value = !after || after === now ? now : `${now} → <span class="next">${after}</span>`;
@@ -3397,6 +3401,14 @@ let tutorial = (() => {
 let tipsOff = localStorage.getItem("nyang-tips-off") === "1";
 let seenEnemies = new Set((localStorage.getItem("nyang-seen") || "").split(",").filter(Boolean));
 let enemyTip = null, tipStep = -1, tipStepStart = 0, glowEl = null;
+let catTip = null; // 상점에서 고른 고양이의 기술 설명 (안내를 꺼도 보임)
+
+// 상점에서 고양이를 고르면 그 고양이의 기술을 4초 동안 말풍선으로 보여 줌
+// (상점 칸에서는 설명이 잘리거나 휴대폰 가로 화면에서는 아예 안 보여서)
+function showCatTip(key) {
+  const t = TOWER_TYPES[key];
+  catTip = { text: `${t.name}: ${t.desc}${t.antiAir ? " · 공중 OK" : ""}`, until: animTime + 4 };
+}
 
 function enemyTipFor(type) {
   if (!ENEMY_TIPS[type] || seenEnemies.has(type)) return;
@@ -3406,7 +3418,9 @@ function enemyTipFor(type) {
 }
 function updateTips() {
   let text = null, glow = null;
-  if (!tipsOff && !state.over && startOverlayEl.classList.contains("hidden")) {
+  if (catTip && animTime < catTip.until && !state.over) text = catTip.text;
+  else if (!tipsOff && !state.over && startOverlayEl.classList.contains("hidden")) {
+    catTip = null;
     if (enemyTip && animTime < enemyTip.until) text = enemyTip.text;
     else {
       enemyTip = null;
@@ -3432,6 +3446,7 @@ function updateTips() {
 }
 document.getElementById("tipClose").addEventListener("click", (ev) => {
   ev.currentTarget.blur();
+  if (catTip) { catTip = null; return; } // 고양이 설명만 닫음 (안내는 그대로)
   tipsOff = true;
   localStorage.setItem("nyang-tips-off", "1");
 });
@@ -3544,6 +3559,7 @@ window.addEventListener("keydown", (ev) => {
   const idx = digit ? Number(digit[1]) - 1 : -1;
   if (idx >= 0 && idx < towerKeys.length) {
     state.selected = towerKeys[idx];
+    showCatTip(state.selected);
     state.moving = null;
     state.inspect = null;
   }
