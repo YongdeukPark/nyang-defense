@@ -1998,10 +1998,10 @@ function endGame(win) {
       award("daily");
       const before = (dailyRecord() || {}).stars || 0;
       if (got > before) {
-        localStorage.setItem("nyang-daily", JSON.stringify({ day: DAY_KEY, stars: got }));
-        // 오늘 최고 기록이 오른 만큼만 모은 별에 더함 (하루 최대 3개)
+        // 오늘 최고 기록이 오른 만큼만 모은 별에 더함 (하루 최대 3개). 오늘 기록을 바꾸기 전에 세야 함
         dailyGain = got - before;
         localStorage.setItem("nyang-daily-stars", dailyStars() + dailyGain);
+        localStorage.setItem("nyang-daily", JSON.stringify({ day: DAY_KEY, stars: got }));
       }
     }
   } else if (got > (stars[mapIndex] || 0)) {
@@ -3054,7 +3054,10 @@ function xmasStars() {
 }
 // 오늘의 도전에서 모은 별 (날마다 그날 최고 기록만큼, 계속 쌓임)
 function dailyStars() {
-  return Number(localStorage.getItem("nyang-daily-stars")) || 0;
+  const v = localStorage.getItem("nyang-daily-stars");
+  if (v !== null) return Number(v) || 0;
+  // 별을 쌓기 전에 깬 기록은 마지막 기록의 별만큼 쳐 줌
+  try { return (JSON.parse(localStorage.getItem("nyang-daily")) || {}).stars || 0; } catch (e) { return 0; }
 }
 function starCount() {
   let n = dailyStars() + xmasStars();
@@ -3597,7 +3600,7 @@ mapOrder.forEach((i) => {
   const map = MAPS[i];
   if (map.num === 1) {
     mapList.insertAdjacentHTML("beforeend",
-      `<h3>${map.emoji} ${map.level}${map.daily ? ` <small>매일 바뀌어요 · ${map.rule.text}</small>` : map.special ? ' <small>언제든 할 수 있어요</small>' : ""}</h3>`);
+      `<h3>${map.emoji} ${map.level}${map.daily ? ` <small>매일 바뀌어요 · 모은 별 <span id="dailyStarTotal"></span> · ${map.rule.text}</small>` : map.special ? ' <small>언제든 할 수 있어요</small>' : ""}</h3>`);
   }
   const btn = document.createElement("button");
   btn.className = "map-choice";
@@ -3638,6 +3641,7 @@ function openMapPicker() {
   let total = 0;
   for (let i = 0; i < STAGE_COUNT; i++) total += stars[i] || (i <= cleared ? 1 : 0);
   const xs = xmasStars(), ds = dailyStars();
+  setText(document.getElementById("dailyStarTotal"), `⭐ ${ds}`);
   setText(document.getElementById("starTotal"), `⭐ ${total} / ${STAGE_COUNT * 3}` + (xs ? ` · 🎄 +${xs}` : "") + (ds ? ` · 📅 +${ds}` : ""));
   overlay.classList.add("hidden");
   mapOverlay.classList.remove("hidden");
