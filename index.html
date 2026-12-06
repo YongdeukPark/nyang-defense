@@ -632,7 +632,7 @@ kbd {
         <li>놓인 고양이를 누르면 강화하거나 팔 수 있어요. 팔면 쓴 츄르의 70%를 돌려받아요. (두 번 눌러야 팔려요)</li>
         <li>강화할 츄르가 모인 고양이는 머리 위에 초록 ⬆ 표시가 떠요.</li>
         <li>✨ Lv.2가 된 고양이는 정보 카드에서 기술을 쓸 수 있어요. (예: 지지 '우다다') 쓰고 나면 30초 기다려야 해요.</li>
-        <li>📅 오늘의 도전은 날마다 길과 특별 규칙이 바뀌어요.</li>
+        <li>📅 오늘의 도전은 날마다 길과 특별 규칙이 바뀌어요. 깨면 받은 별이 모은 별에 더해져서 꾸미기를 여는 데 쓰여요 (하루 최대 3개).</li>
         <li>시작 화면이나 🗺️ 스테이지 고르기 아래에서 🏅 뱃지, 👗 꾸미기, 📖 도감, 💾 기록 백업을 할 수 있어요.</li>
         <li>Lv.2에서 Lv.3으로 강화할 때는 두 갈래 중 하나를 골라요. (예: 치즈냥 → 연사냥 / 묵직냥)</li>
         <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
@@ -1992,10 +1992,17 @@ function endGame(win) {
   }
   const startHp = rule().startHp || START_HP;
   const got = win ? starsFor(Math.round((state.hp * START_HP) / startHp)) : 0; // 참치캔 5개로 시작하면 5개 = ⭐⭐⭐
+  let dailyGain = 0;
   if (MAPS[mapIndex].daily) {
     if (win) {
       award("daily");
-      if (got > ((dailyRecord() || {}).stars || 0)) localStorage.setItem("nyang-daily", JSON.stringify({ day: DAY_KEY, stars: got }));
+      const before = (dailyRecord() || {}).stars || 0;
+      if (got > before) {
+        localStorage.setItem("nyang-daily", JSON.stringify({ day: DAY_KEY, stars: got }));
+        // 오늘 최고 기록이 오른 만큼만 모은 별에 더함 (하루 최대 3개)
+        dailyGain = got - before;
+        localStorage.setItem("nyang-daily-stars", dailyStars() + dailyGain);
+      }
     }
   } else if (got > (stars[mapIndex] || 0)) {
     stars[mapIndex] = got; // 가장 잘한 기록만 남김
@@ -2010,7 +2017,7 @@ function endGame(win) {
     ? (last ? "🏆 모든 스테이지 클리어!" : special && !hasNext ? "🎄 메리 크리스마스! 모두 클리어!" : `🎉 ${MAPS[mapIndex].name} 클리어!`)
     : "😿 패배...";
   document.getElementById("overlayText").textContent = win
-    ? `${starText(got)}  남은 참치캔: ${state.hp}개`
+    ? `${starText(got)}  남은 참치캔: ${state.hp}개` + (dailyGain ? `  모은 별 +${dailyGain}` : "")
     : `웨이브 ${state.waveIndex}에서 참치캔을 모두 빼앗겼어요.`;
   nextStageBtn.classList.toggle("hidden", !win || !hasNext);
   if (win && hasNext) nextStageBtn.textContent = `다음: ${MAPS[mapIndex + 1].name} ▶`; // 마지막 다음은 무한 모드
@@ -3041,8 +3048,12 @@ const OUTFITS = {
 let outfits = (() => {
   try { return JSON.parse(localStorage.getItem("nyang-outfits")) || {}; } catch (e) { return {}; }
 })();
+// 오늘의 도전에서 모은 별 (날마다 그날 최고 기록만큼, 계속 쌓임)
+function dailyStars() {
+  return Number(localStorage.getItem("nyang-daily-stars")) || 0;
+}
 function starCount() {
-  let n = 0;
+  let n = dailyStars();
   for (let i = 0; i < STAGE_COUNT; i++) n += stars[i] || 0;
   return n;
 }
@@ -3622,7 +3633,8 @@ function openMapPicker() {
   });
   let total = 0;
   for (let i = 0; i < STAGE_COUNT; i++) total += stars[i] || (i <= cleared ? 1 : 0);
-  setText(document.getElementById("starTotal"), `⭐ ${total} / ${STAGE_COUNT * 3}`);
+  const ds = dailyStars();
+  setText(document.getElementById("starTotal"), `⭐ ${total} / ${STAGE_COUNT * 3}` + (ds ? ` · 📅 +${ds}` : ""));
   overlay.classList.add("hidden");
   mapOverlay.classList.remove("hidden");
 }
