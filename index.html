@@ -568,6 +568,7 @@ kbd {
       <ul>
         <li>아래에서 고양이를 고르고, 맵의 빈 바닥을 누르면 배치돼요.</li>
         <li>놓인 고양이를 누르면 강화하거나 팔 수 있어요. 팔면 쓴 츄르의 70%를 돌려받아요. (두 번 눌러야 팔려요)</li>
+        <li>강화할 츄르가 모인 고양이는 머리 위에 초록 ⬆ 표시가 떠요.</li>
         <li>Lv.2에서 Lv.3으로 강화할 때는 두 갈래 중 하나를 골라요. (예: 치즈냥 → 연사냥 / 묵직냥)</li>
         <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
         <li>🛡️ 방패 쥐는 털뭉치·발톱에 덜 아파요. 삼색냥 폭발·뚱냥 파동·레이저는 그대로예요.</li>
@@ -2686,7 +2687,7 @@ function drawSnowfall() {
   }
 }
 
-// 고양이 주변 장식: 뚱냥 Zzz, 페르시안 반짝이, 응원받는 고양이 별
+// 고양이 주변 장식: 뚱냥 Zzz, 페르시안 반짝이, 응원받는 고양이 별, 강화 가능 ⬆
 function drawCatExtras(t) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -2726,6 +2727,20 @@ function drawCatExtras(t) {
     ctx.fillText("★", t.x + 13, t.y - 18 + Math.sin(animTime * 4 + t.phase) * 1.5);
   }
   ctx.globalAlpha = base;
+
+  // 강화할 츄르가 모이면 머리 왼쪽 위에 초록 ⬆ 표시 (상점에서 살 수 있는 고양이가 밝아지는 것처럼)
+  if (!state.over && t.level < MAX_LEVEL && state.churu >= upgradeCost(t) && t !== state.moving) {
+    const ax = t.x - 15, ay = t.y - 21 + Math.sin(animTime * 5 + t.phase) * 2;
+    ctx.fillStyle = "#4caf50";
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ax, ay, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.moveTo(ax, ay - 6); ctx.lineTo(ax + 5.5, ay); ctx.lineTo(ax + 2.2, ay);
+    ctx.lineTo(ax + 2.2, ay + 5); ctx.lineTo(ax - 2.2, ay + 5); ctx.lineTo(ax - 2.2, ay); ctx.lineTo(ax - 5.5, ay);
+    ctx.closePath(); ctx.fill();
+  }
 
   // 레벨 배지
   if (t.level > 1) {
