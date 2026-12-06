@@ -497,6 +497,58 @@ kbd {
   animation: tipIn 0.3s ease-out;
 }
 #toast.hidden { display: none; }
+
+/* 결과 화면: 오늘의 MVP 고양이 */
+#mvp { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: #fff6da; text-align: left; font-weight: bold; color: #8b5e3c; }
+#mvp.hidden { display: none; }
+#mvpCat { width: 64px; height: 64px; flex-shrink: 0; }
+
+/* 스테이지 고르기 아래: 뱃지·꾸미기·도감·백업 */
+.more-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.overlay .box .more-row button { padding: 10px 4px; font-size: 15px; }
+@media (max-width: 500px) { .more-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.small-note { margin: 6px 0; color: #8a7a68; font-size: 12px; line-height: 1.5; }
+
+/* 꾸미기 */
+.overlay .box.outfits { width: 520px; }
+#outfitCats { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.overlay .box button.outfit-cat { width: auto; margin: 0; padding: 6px 10px; background: #efe3d1; color: #6b5a48; font-size: 13px; }
+.overlay .box button.outfit-cat.on { background: #f5a623; color: #fff; }
+#outfitPreview { display: block; width: 200px; height: 160px; margin: 4px auto; }
+#outfitItems { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.overlay .box button.outfit-item { margin: 0; padding: 6px 2px; background: #fffaf2; border: 2px solid #e6d3b8; color: #4a3b2c; font-size: 24px; line-height: 1.2; }
+.overlay .box button.outfit-item.on { border-color: #4caf50; background: #eaf7ea; }
+.overlay .box button.outfit-item.locked { opacity: 0.55; }
+.outfit-item small { display: block; font-size: 11px; font-weight: normal; }
+
+/* 도감 */
+.overlay .box.dex { width: 620px; text-align: left; }
+#dexList h3 { margin: 10px 0 6px; }
+.dex-card { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin-bottom: 6px; border: 2px solid #eee4d6; border-radius: 10px; background: #fffaf2; font-size: 13px; }
+.dex-card canvas { width: 64px; height: 64px; flex-shrink: 0; }
+.dex-card p { margin: 3px 0; line-height: 1.45; }
+.dex-card .ico { width: 16px; height: 16px; }
+.dex-cost { color: #c46f00; font-weight: bold; }
+.dex-card .air { padding: 0 4px; border-radius: 4px; background: #d8ecff; color: #2f6fb0; font-size: 10px; font-weight: bold; }
+.dex-skill { color: #6a4fd8; }
+.dex-branch { color: #7a6a58; font-size: 12px; }
+.dex-story { color: #a0663a; font-style: italic; }
+.dex-enemy { padding: 6px 8px; margin-bottom: 4px; border-radius: 8px; background: #f7f3ee; font-size: 13px; }
+.dex-enemy.unknown { color: #b0a494; }
+
+/* 기록 백업 */
+#backupText { width: 100%; padding: 8px; border: 2px solid #e6d3b8; border-radius: 8px; font: 12px monospace; resize: vertical; -webkit-user-select: text; user-select: text; }
+#backupMsg { min-height: 1em; margin: 4px 0; font-size: 13px; }
+
+/* 정보 카드: 고양이 기술 버튼 */
+#skillBtn { width: 100%; min-height: 36px; margin-bottom: 6px; padding: 4px 8px; border: none; border-radius: 8px; background: #ffb733; color: #fff; font-size: 13px; font-weight: bold; line-height: 1.2; }
+#skillBtn small { font-weight: normal; font-size: 11px; }
+#skillBtn:disabled { background: #e8dcc8; color: #8a7a68; }
+#skillBtn.active { background: #ff8a3d; color: #fff; }
+.shop-item.banned { opacity: 0.25; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #skillBtn { min-height: 30px; margin-bottom: 4px; font-size: 12px; }
+}
 </style>
 </head>
 <body>
@@ -534,6 +586,7 @@ kbd {
           <button id="branchA"></button>
           <button id="branchB"></button>
         </div>
+        <button id="skillBtn"></button>
         <div class="info-buttons">
           <button id="upgradeBtn"></button>
           <button id="moveBtn"></button>
@@ -569,6 +622,9 @@ kbd {
         <li>아래에서 고양이를 고르고, 맵의 빈 바닥을 누르면 배치돼요.</li>
         <li>놓인 고양이를 누르면 강화하거나 팔 수 있어요. 팔면 쓴 츄르의 70%를 돌려받아요. (두 번 눌러야 팔려요)</li>
         <li>강화할 츄르가 모인 고양이는 머리 위에 초록 ⬆ 표시가 떠요.</li>
+        <li>✨ Lv.2가 된 고양이는 정보 카드에서 기술을 쓸 수 있어요. (예: 지지 '우다다') 쓰고 나면 30초 기다려야 해요.</li>
+        <li>📅 오늘의 도전은 날마다 길과 특별 규칙이 바뀌어요.</li>
+        <li>🗺️ 스테이지 고르기 아래에서 👗 꾸미기, 📖 도감, 💾 기록 백업을 할 수 있어요.</li>
         <li>Lv.2에서 Lv.3으로 강화할 때는 두 갈래 중 하나를 골라요. (예: 치즈냥 → 연사냥 / 묵직냥)</li>
         <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
         <li>🛡️ 방패 쥐는 털뭉치·발톱에 덜 아파요. 삼색냥 폭발·뚱냥 파동·레이저는 그대로예요.</li>
@@ -588,7 +644,7 @@ kbd {
         <li>🌸 편하게 / 🔥 도전은 시작 화면이나 🗺️ 스테이지 고르기에서 바꿀 수 있어요. 바꾸면 다음 웨이브부터 적용돼요.</li>
         <li>게임은 웨이브 사이마다 저장돼요. 앱이 꺼져도 다시 열면 '이어하기'로 그 웨이브 시작 전부터 할 수 있어요.</li>
         <li>🔊 버튼으로 배경음악과 효과음을 따로 켜고 끌 수 있어요.</li>
-        <li>키보드: <kbd>1</kbd>~<kbd>8</kbd> 고양이 선택, <kbd>B</kbd> 츄르 폭탄, <kbd>U</kbd> 강화, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>P</kbd> 일시정지, <kbd>F</kbd> 2배속, <kbd>Esc</kbd> 취소</li>
+        <li>키보드: <kbd>1</kbd>~<kbd>8</kbd> 고양이 선택, <kbd>B</kbd> 츄르 폭탄, <kbd>U</kbd> 강화, <kbd>S</kbd> 기술, <kbd>M</kbd> 옮기기, <kbd>Space</kbd> 웨이브 시작, <kbd>P</kbd> 일시정지, <kbd>F</kbd> 2배속, <kbd>Esc</kbd> 취소</li>
       </ul>
       <button id="helpCloseBtn">알겠어요</button>
       <button id="tipsResetBtn" class="secondary">💡 처음 안내 다시 보기</button>
@@ -613,7 +669,12 @@ kbd {
       </div>
       <p id="mapNote">스테이지를 깨면 다음 스테이지가 열려요. 고르면 처음부터 다시 시작해요.</p>
       <div id="mapList"></div>
-      <button id="badgeBtn">🏅 도전과제 뱃지</button>
+      <div class="more-row">
+        <button id="badgeBtn">🏅 뱃지</button>
+        <button id="outfitBtn">👗 꾸미기</button>
+        <button id="dexBtn">📖 도감</button>
+        <button id="backupBtn">💾 백업</button>
+      </div>
       <button id="mapCloseBtn" class="secondary">닫기</button>
     </div>
   </div>
@@ -626,6 +687,37 @@ kbd {
     </div>
   </div>
 
+  <div id="outfitOverlay" class="overlay hidden">
+    <div class="box outfits">
+      <h2>👗 꾸미기</h2>
+      <div id="outfitCats"></div>
+      <canvas id="outfitPreview" width="200" height="160"></canvas>
+      <div id="outfitItems"></div>
+      <p class="small-note">별과 뱃지를 모으면 꾸미기가 더 열려요. 크리스마스 맵에서는 꾸미지 않은 고양이가 산타 모자를 써요.</p>
+      <button id="outfitCloseBtn" class="secondary">닫기</button>
+    </div>
+  </div>
+
+  <div id="dexOverlay" class="overlay hidden">
+    <div class="box dex">
+      <h2>📖 도감</h2>
+      <div id="dexList"></div>
+      <button id="dexCloseBtn" class="secondary">닫기</button>
+    </div>
+  </div>
+
+  <div id="backupOverlay" class="overlay hidden">
+    <div class="box backup">
+      <h2>💾 기록 백업</h2>
+      <p class="small-note">기기를 바꾸거나 사파리 기록을 지우면 진행이 사라져요. 백업 코드를 만들어 두면 다른 기기에서 그대로 불러올 수 있어요.</p>
+      <textarea id="backupText" rows="4" placeholder="여기에 백업 코드를 붙여 넣고 [불러오기]를 누르세요"></textarea>
+      <p id="backupMsg"></p>
+      <button id="backupMakeBtn">📤 백업 코드 만들기 (복사)</button>
+      <button id="backupLoadBtn" class="secondary">📥 붙여 넣은 코드 불러오기</button>
+      <button id="backupCloseBtn" class="secondary">닫기</button>
+    </div>
+  </div>
+
   <!-- 뱃지를 받으면 화면 위에 잠깐 뜨는 알림 -->
   <div id="toast" class="hidden"></div>
 
@@ -633,6 +725,7 @@ kbd {
     <div class="box">
       <h2 id="overlayTitle"></h2>
       <p id="overlayText"></p>
+      <div id="mvp" class="hidden"><canvas id="mvpCat" width="140" height="140"></canvas><span id="mvpText"></span></div>
       <button id="nextStageBtn" class="hidden"></button>
       <button id="restartBtn">다시 하기</button>
       <button id="otherMapBtn" class="secondary">스테이지 고르기</button>
@@ -706,8 +799,8 @@ const Sound = (() => {
   }
 
   // 치익·펑 같은 잡음 소리 (filter 주파수가 from → to로 바뀜)
-  function noise({ dur, vol = 0.3, from = 2000, to = 400, type = "lowpass" }) {
-    const t0 = ac.currentTime;
+  function noise({ dur, vol = 0.3, from = 2000, to = 400, type = "lowpass", at = 0, dest = sfxGain }) {
+    const t0 = Math.max(at, ac.currentTime);
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = noiseBuf;
     f.type = type;
@@ -715,7 +808,7 @@ const Sound = (() => {
     f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
     g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f); f.connect(g); g.connect(sfxGain);
+    src.connect(f); f.connect(g); g.connect(dest);
     src.start(t0);
     src.stop(t0 + dur + 0.02);
   }
@@ -799,8 +892,9 @@ const Sound = (() => {
     fn(arg);
   }
 
-  // ===== 배경음악: 통통 튀는 8마디 반복 (C - Am - F - G) =====
-  const BEAT = 0.25; // 8분음표 길이(초)
+  // ===== 배경음악 =====
+  // 곡마다 { beat: 8분음표 길이(초), mel: [음, 길이(8분음표 몇 개)] 목록, roots: 마디마다 베이스 음, bells: 방울 소리 }
+  // 기본 곡: 통통 튀는 8마디 반복 (C - Am - F - G)
   const MELODY = [
     72, 76, 79, 76, 81, 79, 76, 0,
     72, 74, 76, 74, 72, 69, 72, 0,
@@ -811,15 +905,36 @@ const Sound = (() => {
     77, 77, 76, 77, 81, 79, 77, 0,
     79, 0, 74, 0, 71, 74, 72, 0,
   ];
-  const ROOTS = [48, 45, 41, 43, 48, 45, 41, 43];
+  // 크리스마스 맵 곡: 징글벨 (1857년 곡이라 누구나 쓸 수 있음) + 썰매 방울 소리
+  const JINGLE = [
+    [76, 2], [76, 2], [76, 4], [76, 2], [76, 2], [76, 4], [76, 2], [79, 2], [72, 3], [74, 1], [76, 8],
+    [77, 2], [77, 2], [77, 3], [77, 1], [77, 2], [76, 2], [76, 2], [76, 1], [76, 1],
+    [76, 2], [74, 2], [74, 2], [76, 2], [74, 4], [79, 4],
+    [76, 2], [76, 2], [76, 4], [76, 2], [76, 2], [76, 4], [76, 2], [79, 2], [72, 3], [74, 1], [76, 8],
+    [77, 2], [77, 2], [77, 2], [77, 2], [77, 2], [76, 2], [76, 2], [76, 1], [76, 1],
+    [79, 2], [79, 2], [77, 2], [74, 2], [72, 8],
+  ];
+  // [음, 길이] 목록을 8분음표 칸으로 펼침 (음이 이어지는 칸은 null)
+  function expand(list) {
+    const out = [];
+    for (const [n, len] of list) { out.push([n, len]); for (let k = 1; k < len; k++) out.push(null); }
+    return out;
+  }
+  const SONGS = {
+    normal: { beat: 0.25, mel: MELODY.map((n) => [n, 1]), roots: [48, 45, 41, 43, 48, 45, 41, 43] },
+    xmas: { beat: 0.2, mel: expand(JINGLE), roots: [48, 48, 48, 48, 41, 48, 43, 43, 48, 48, 48, 48, 41, 48, 43, 48], bells: true },
+  };
+  let song = SONGS.normal;
 
   function scheduleStep(i, at) {
-    const n = MELODY[i];
-    if (n) tone({ type: "triangle", f: midi(n), at, dur: BEAT * 0.9, vol: 0.5, dest: musicGain });
-    const beat = i % 8, root = ROOTS[Math.floor(i / 8)];
+    const BEAT = song.beat, m = song.mel[i];
+    if (m && m[0]) tone({ type: "triangle", f: midi(m[0]), at, dur: BEAT * m[1] * 0.9, vol: 0.5, dest: musicGain });
+    const beat = i % 8, root = song.roots[Math.floor(i / 8)];
     if (beat % 2 === 0) {
       const bass = beat === 0 || beat === 4 ? root : root + 7;
       tone({ type: "sine", f: midi(bass), at, dur: BEAT * 1.6, vol: 0.7, dest: musicGain });
+    } else if (song.bells) {
+      noise({ at, dur: 0.12, vol: 0.5, from: 9000, to: 6000, type: "highpass", dest: musicGain }); // 짤랑 (썰매 방울)
     } else {
       tone({ type: "square", f: midi(root + 24), at, dur: 0.05, vol: 0.06, dest: musicGain }); // 엇박 '틱'
     }
@@ -830,10 +945,18 @@ const Sound = (() => {
     musicTimer = setInterval(() => {
       while (nextTime < ac.currentTime + 0.3) {
         scheduleStep(step, nextTime);
-        step = (step + 1) % MELODY.length;
-        nextTime += BEAT;
+        step = (step + 1) % song.mel.length;
+        nextTime += song.beat;
       }
     }, 80);
+  }
+
+  // 맵에 따라 곡을 바꿈 (같은 곡이면 그대로 이어서)
+  function setSong(name) {
+    const next = SONGS[name] || SONGS.normal;
+    if (next === song) return;
+    song = next;
+    step = 0;
   }
 
   function stopMusic() {
@@ -857,7 +980,7 @@ const Sound = (() => {
     return sfxOn;
   }
 
-  return { play, toggleMusic, toggleSfx, musicOn: () => musicOn, sfxOn: () => sfxOn };
+  return { play, setSong, toggleMusic, toggleSfx, musicOn: () => musicOn, sfxOn: () => sfxOn };
 })();
 </script>
   <script>
@@ -955,10 +1078,41 @@ const XMAS_STAGES = [
     { title: "산타 마을", a: "#f6f2fb", b: "#e9e2f3", path: "#4f8f5b", edge: "#ffe08a", deco: "candy" }],
 ];
 XMAS_STAGES.forEach(([hpMul, waypoints, style], i) => MAPS.push({
-  level: "크리스마스", emoji: "🎄", tier: "xmas", special: true, hpMul, waypoints, style,
+  level: "크리스마스", emoji: "🎄", tier: "xmas", special: true, group: "xmas", hpMul, waypoints, style,
   num: i + 1, seed: 200 + i, name: `크리스마스 ${i + 1}`,
 }));
-const XMAS_MAPS = MAPS.map((m, i) => i).filter((i) => MAPS[i].special);
+const XMAS_MAPS = MAPS.map((m, i) => i).filter((i) => MAPS[i].group === "xmas");
+
+// 오늘의 도전: 날짜마다 스테이지 길과 특별 규칙이 바뀜. hp = 적 체력 배율 (규칙이 유리하면 적이 튼튼)
+// 배율은 자동 플레이로 맞춤 (강화하면 이기도록)
+const DAILY_RULES = [
+  { text: "치즈냥·지지·뚱냥·삼색냥만 살 수 있어요", cats: ["cheese", "jiji", "chubby", "calico"], hp: 1.0 },
+  { text: "적이 25% 빨라요", speed: 1.25, hp: 0.8 },
+  { text: "츄르 2배! 대신 적이 튼튼해요", reward: 2, hp: 1.75 },
+  { text: "💣 츄르 폭탄을 10초마다 쓸 수 있어요", bombCd: 10, hp: 1.0 },
+  { text: "강화가 반값! 대신 적이 튼튼해요", upgrade: 0.5, hp: 1.0 },
+  { text: "참치캔 5개로 시작해요", startHp: 5, hp: 0.9 },
+  { text: "고양이는 6마리까지만 놓을 수 있어요", maxCats: 6, hp: 0.95 },
+];
+const DAY_KEY = (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
+const DAILY_INDEX = (() => {
+  const d = new Date();
+  const h = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+  const base = MAPS[(h * 7) % STAGE_COUNT];
+  MAPS.push({
+    level: "오늘의 도전", emoji: "📅", tier: base.tier, style: base.style, waypoints: base.waypoints, hpMul: base.hpMul,
+    seed: base.seed, num: 1, special: true, group: "daily", daily: true, name: "오늘의 도전",
+    rule: DAILY_RULES[h % DAILY_RULES.length],
+  });
+  return MAPS.length - 1;
+})();
+// 지금 스테이지의 특별 규칙 (오늘의 도전이 아니면 빈 규칙)
+function rule() {
+  return MAPS[mapIndex].rule || {};
+}
+function dailyRecord() {
+  try { const r = JSON.parse(localStorage.getItem("nyang-daily")); return r && r.day === DAY_KEY ? r : null; } catch (e) { return null; }
+}
 
 // role:   attack(투사체 공격) / slow(주변 적 감속) / buff(주변 고양이 공격력 강화)
 // motion: 고양이별 모션 (catPose 참고)
@@ -1468,6 +1622,7 @@ function loadMap(i) {
   PATH_PX = map.waypoints.map(([c, r]) => ({ x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 }));
   FLY_PATH = [PATH_PX[0], PATH_PX[PATH_PX.length - 1]]; // 비둘기: 쥐구멍 → 참치캔 직선
   drawMapBackground(mapBg.getContext("2d"), map, pathCells);
+  Sound.setSong(map.tier === "xmas" ? "xmas" : "normal"); // 크리스마스 맵은 징글벨
 }
 
 function pathLength(path) {
@@ -1540,8 +1695,8 @@ function setMode(m) {
 const SAVE_KEY = "nyang-save";
 function saveGame() {
   if (!state || state.over) return;
-  const towers = state.towers.map((t) => ({ k: t.typeKey, c: t.c, r: t.r, level: t.level, branch: t.branch, spent: t.spent }));
-  localStorage.setItem(SAVE_KEY, JSON.stringify({ map: mapIndex, wave: state.waveIndex, hp: state.hp, churu: state.churu, bombCd: state.bombCd, towers }));
+  const towers = state.towers.map((t) => ({ k: t.typeKey, c: t.c, r: t.r, level: t.level, branch: t.branch, spent: t.spent, kills: t.kills || 0 }));
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ day: DAY_KEY, map: mapIndex, wave: state.waveIndex, hp: state.hp, churu: state.churu, bombCd: state.bombCd, towers }));
 }
 function clearSave() {
   localStorage.removeItem(SAVE_KEY);
@@ -1549,7 +1704,8 @@ function clearSave() {
 function readSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    return s && MAPS[s.map] && unlocked(s.map) ? s : null;
+    // 오늘의 도전은 날짜가 바뀌면 길·규칙이 달라져서 이어하지 않음
+    return s && MAPS[s.map] && unlocked(s.map) && !(MAPS[s.map].daily && s.day !== DAY_KEY) ? s : null;
   } catch (e) { return null; }
 }
 function restoreGame(s) {
@@ -1558,7 +1714,7 @@ function restoreGame(s) {
   Object.assign(state, { waveIndex: s.wave, hp: s.hp, churu: s.churu, bombCd: s.bombCd || 0 });
   for (const t of s.towers) {
     if (!TOWER_TYPES[t.k] || !canPlace(t.c, t.r)) continue;
-    Object.assign(addTower(t.k, t.c, t.r), { level: t.level, branch: t.branch, spent: t.spent });
+    Object.assign(addTower(t.k, t.c, t.r), { level: t.level, branch: t.branch, spent: t.spent, kills: t.kills || 0 });
   }
   state.effects = [];
   saveGame(); // resetGame이 지운 저장을 다시
@@ -1572,7 +1728,7 @@ function resetGame() {
   loadMap(mapIndex);
   state = {
     churu: START_CHURU,
-    hp: START_HP,
+    hp: rule().startHp || START_HP,
     waveIndex: 0,      // 지금까지 시작한 웨이브 수
     waveActive: false,
     waveTime: 0,
@@ -1589,10 +1745,13 @@ function resetGame() {
     inspect: null,     // 클릭해서 선택한 고양이 (정보 카드)
     hover: null,
     over: false,
+    slowAllLeft: 0,    // 뚱냥 기술: 맵 전체 감속 남은 시간
+    cheerLeft: 0,      // 페르시안 기술: 모든 고양이 응원 남은 시간
   };
   overlay.classList.add("hidden");
   const m = MAPS[mapIndex];
   state.effects.push({ kind: "text", x: canvas.width / 2, y: canvas.height / 2, text: `${m.name} · ${m.style.title}`, life: 2.0 });
+  if (m.rule) catTip = { text: `📅 오늘의 규칙: ${m.rule.text}`, until: animTime + 6 };
 }
 
 function totalWaves() {
@@ -1603,7 +1762,7 @@ function startWave() {
   if (state.waveActive || state.over || state.waveIndex >= totalWaves()) return;
   saveGame(); // 웨이브 도중 앱이 꺼지면 이 웨이브 시작 전으로 돌아옴
   state.paused = false;
-  const hpScale = (1 + WAVE_HP_GROWTH * state.waveIndex) * MAPS[mapIndex].hpMul * (mode === "easy" ? EASY_HP : 1);
+  const hpScale = (1 + WAVE_HP_GROWTH * state.waveIndex) * MAPS[mapIndex].hpMul * (mode === "easy" ? EASY_HP : 1) * (rule().hp || 1);
   let t = 0;
   state.spawnQueue = [];
   for (const g of waveDef(state.waveIndex)) {
@@ -1673,7 +1832,7 @@ function catCost(key) {
 function addTower(key, c, r) {
   const t = {
     type: TOWER_TYPES[key], c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2, cd: 0,
-    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10, spent: 0,
+    level: 1, facing: 1, since: 99, buff: 1, phase: Math.random() * 10, spent: 0, kills: 0,
     typeKey: key, branch: null,
   };
   state.towers.push(t);
@@ -1683,6 +1842,15 @@ function addTower(key, c, r) {
 function placeTower(c, r) {
   const price = catCost(state.selected);
   if (state.over || !canPlace(c, r) || state.churu < price) return;
+  const R = rule();
+  if (R.cats && !R.cats.includes(state.selected)) {
+    state.effects.push({ kind: "text", x: c * TILE + 20, y: r * TILE, text: "오늘은 못 쓰는 고양이예요", life: 1.2 });
+    return;
+  }
+  if (R.maxCats && state.towers.length >= R.maxCats) {
+    state.effects.push({ kind: "text", x: c * TILE + 20, y: r * TILE, text: `고양이는 ${R.maxCats}마리까지!`, life: 1.2 });
+    return;
+  }
   state.churu -= price;
   Sound.play("meow", state.selected);
   addTower(state.selected, c, r).spent = price;
@@ -1755,7 +1923,7 @@ function branchChoice(t) {
 
 // 다음 레벨로 올리는 비용: 기본 가격 × 0.6 × 현재 레벨 (5 단위 반올림)
 function upgradeCost(t) {
-  return Math.round((t.type.cost * 0.6 * t.level) / 5) * 5;
+  return Math.round((t.type.cost * 0.6 * t.level * (rule().upgrade || 1)) / 5) * 5;
 }
 
 function upgradeTower(t, branch) {
@@ -1775,8 +1943,22 @@ function upgradeTower(t, branch) {
   state.effects.push({ kind: "text", x: t.x, y: t.y - 24, text: `${label}!`, life: 1.0 });
 }
 
+// 결과 화면의 '오늘의 MVP': 이번 판에 적을 가장 많이 잡은 고양이
+const mvpEl = document.getElementById("mvp");
+function showMvp() {
+  const best = state.towers.reduce((a, t) => (t.kills || 0) > (a ? a.kills || 0 : 0) ? t : a, null);
+  mvpEl.classList.toggle("hidden", !best);
+  if (!best) return;
+  const c = document.getElementById("mvpCat"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  drawCat(g, c.width / 2, c.height / 2 + 4, 70, best.type.look, { level: best.level, outfit: outfitOf(best.typeKey) });
+  const name = best.branch ? BRANCHES[best.typeKey][best.branch].name : best.type.name;
+  setText(document.getElementById("mvpText"), `🏆 오늘의 MVP: ${name} Lv.${best.level} · ${best.kills}마리 잡음`);
+}
+
 function endGame(win) {
   state.over = true;
+  showMvp();
   clearSave();
   Sound.play(win ? "win" : "lose");
   state.bombArmed = false;
@@ -1794,19 +1976,25 @@ function endGame(win) {
   }
   const last = mapIndex === STAGE_COUNT - 1;
   const special = !!MAPS[mapIndex].special;
-  const hasNext = !!MAPS[mapIndex + 1] && !!MAPS[mapIndex + 1].special === special; // 크리스마스는 크리스마스끼리 이어짐
+  const hasNext = !!MAPS[mapIndex + 1] && MAPS[mapIndex + 1].group === MAPS[mapIndex].group; // 크리스마스는 크리스마스끼리 이어짐
   if (win && !special && mapIndex > cleared) {
     cleared = mapIndex; // 다음 스테이지 열림
     localStorage.setItem("nyang-cleared", cleared);
   }
-  const got = win ? starsFor(state.hp) : 0;
-  if (got > (stars[mapIndex] || 0)) {
+  const startHp = rule().startHp || START_HP;
+  const got = win ? starsFor(Math.round((state.hp * START_HP) / startHp)) : 0; // 참치캔 5개로 시작하면 5개 = ⭐⭐⭐
+  if (MAPS[mapIndex].daily) {
+    if (win) {
+      award("daily");
+      if (got > ((dailyRecord() || {}).stars || 0)) localStorage.setItem("nyang-daily", JSON.stringify({ day: DAY_KEY, stars: got }));
+    }
+  } else if (got > (stars[mapIndex] || 0)) {
     stars[mapIndex] = got; // 가장 잘한 기록만 남김
     localStorage.setItem("nyang-stars", JSON.stringify(stars));
   }
   if (win) {
     award("first_win");
-    if (state.hp >= START_HP) award("perfect");
+    if (state.hp >= startHp) award("perfect");
     checkProgressBadges();
   }
   document.getElementById("overlayTitle").textContent = win
@@ -1820,20 +2008,68 @@ function endGame(win) {
   overlay.classList.remove("hidden");
 }
 
+// ===== 고양이 기술: Lv.2부터 정보 카드의 ✨ 버튼으로 씀. 쓰고 나면 30초 기다림 =====
+// dur: 지속 시간, rate: 공격 속도 배수, power: 공격력 배수, multiAdd: 동시 공격 +, burst: 즉시 범위 폭발(공격력 배수)
+// slowAll: 맵 전체 감속, cheerAll: 모든 고양이 공격력 배수, freezeAll: 사거리 안 얼림(초), pullAll: 사거리 안 끌어당김 배수
+const SKILL_COOLDOWN = 30;
+const SKILLS = {
+  cheese: { name: "털뭉치 난사", desc: "5초 동안 공격 속도 ×3", dur: 5, rate: 3 },
+  black: { name: "급소 저격", desc: "5초 동안 공격력 ×3", dur: 5, power: 3 },
+  calico: { name: "실뭉치 폭풍", desc: "사거리 안 모든 적에게 큰 폭발 (공격력 ×4)", burst: 4 },
+  chubby: { name: "대왕 코골이", desc: "6초 동안 맵의 모든 적 50% 감속", dur: 6, slowAll: 0.5 },
+  persian: { name: "응원가", desc: "8초 동안 모든 고양이 공격력 ×1.5", dur: 8, cheerAll: 1.5 },
+  ice: { name: "눈보라", desc: "사거리 안 모든 적을 2초 동안 꽁꽁", freezeAll: 2 },
+  laser: { name: "레이저 쇼", desc: "사거리 안 모든 적을 뒤로 끌어당김", pullAll: 1.5 },
+  jiji: { name: "우다다", desc: "5초 동안 공격 속도 ×2, 동시 공격 +2마리", dur: 5, rate: 2, multiAdd: 2 },
+};
+// 지금 기술이 켜져 있으면 그 기술 정보, 아니면 빈 값
+function activeSkill(t) {
+  return t.skillLeft > 0 ? SKILLS[t.typeKey] : {};
+}
+function canUseSkill(t) {
+  return !!t && !state.over && t.level >= 2 && !(t.skillCd > 0);
+}
+function useSkill(t) {
+  if (!canUseSkill(t)) return;
+  const sk = SKILLS[t.typeKey], range = stat(t, "range");
+  t.skillCd = SKILL_COOLDOWN;
+  t.since = 0;
+  if (sk.dur) t.skillLeft = sk.dur;
+  const near = state.enemies.filter((e) => !e.dead && !e.def.flying && Math.hypot(e.x - t.x, e.y - t.y) <= range);
+  if (sk.burst) {
+    for (const e of near) hurt(e, stat(t, "damage") * t.buff * sk.burst, false, t);
+    state.effects.push({ kind: "ring", x: t.x, y: t.y, r: range, color: t.type.projColor, life: 0.6, max: 0.6 });
+    Sound.play("boom");
+  }
+  if (sk.freezeAll) for (const e of near) e.frozen = Math.max(e.frozen, sk.freezeAll * (e.def.boss ? 0.3 : 1));
+  if (sk.pullAll) {
+    for (const e of near) {
+      setProgress(e, e.dist - stat(t, "pull") * sk.pullAll * (e.def.boss ? 0.3 : 1));
+      state.effects.push({ kind: "beam", x: t.x, y: t.y - 8, tx: e.x, ty: e.y, life: 0.5, max: 0.5 });
+    }
+    Sound.play("laser");
+  }
+  if (sk.slowAll) state.slowAllLeft = sk.dur;
+  if (sk.cheerAll) state.cheerLeft = sk.dur;
+  Sound.play("meow", t.typeKey);
+  state.effects.push({ kind: "ring", x: t.x, y: t.y, r: 34, color: "#ffd34d", life: 0.6, max: 0.6 });
+  state.effects.push({ kind: "text", x: t.x, y: t.y - 26, text: `✨ ${sk.name}!`, life: 1.3 });
+}
+
 // ===== 전투 =====
 function fire(t, target) {
-  const dmg = stat(t, "damage") * t.buff;
+  const dmg = stat(t, "damage") * t.buff * (activeSkill(t).power || 1);
   Sound.play("shot", t.type.shot);
   if (t.type.shot === "lob") {
     // 쏜 순간 적이 있던 자리로 포물선을 그리며 날아감 (유도 X)
     const d = Math.hypot(target.x - t.x, target.y - t.y);
     state.projectiles.push({
-      kind: "lob", type: t.type, dmg, splash: stat(t, "splash"),
+      kind: "lob", type: t.type, dmg, splash: stat(t, "splash"), from: t,
       sx: t.x, sy: t.y - 10, tx: target.x, ty: target.y,
       t: 0, dur: Math.max(0.35, d / t.type.projSpeed), x: t.x, y: t.y, z: 0, done: false,
     });
   } else {
-    const p = { kind: "homing", type: t.type, dmg, x: t.x, y: t.y - 4, target, done: false };
+    const p = { kind: "homing", type: t.type, dmg, x: t.x, y: t.y - 4, target, done: false, from: t };
     if (t.type.freeze) { p.freeze = stat(t, "freeze"); p.freezeSplash = branchMods(t).freezeSplash || 0; }
     state.projectiles.push(p);
   }
@@ -1849,7 +2085,8 @@ function freezeAround(target, p) {
   }
 }
 
-function hurt(e, dmg, single = false) {
+// from: 공격한 고양이 (잡으면 그 고양이의 잡은 수 +1 → 오늘의 MVP)
+function hurt(e, dmg, single = false, from = null) {
   if (e.dead) return;
   if (single && e.def.armor) dmg *= 1 - e.def.armor;
   e.hp -= dmg;
@@ -1859,12 +2096,14 @@ function hurt(e, dmg, single = false) {
       for (let k = 0; k < e.def.split; k++) spawnEnemy({ type: "roach", hpScale: e.hpScale }, e.dist - k * 14);
     }
     Sound.play("kill");
+    if (from) from.kills = (from.kills || 0) + 1;
     if (e.def.badge) award(e.def.badge);
     kills++;
     localStorage.setItem("nyang-kills", kills);
     if (kills >= 1000) award("hunter");
-    state.churu += e.def.reward;
-    state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${e.def.reward}`, icon: "churu", life: 0.8 });
+    const reward = e.def.reward * (rule().reward || 1);
+    state.churu += reward;
+    state.effects.push({ kind: "text", x: e.x, y: e.y, text: `+${reward}`, icon: "churu", life: 0.8 });
   }
 }
 
@@ -1876,7 +2115,7 @@ function bombDamage() {
 }
 function throwBomb(x, y) {
   state.bombArmed = false;
-  state.bombCd = BOMB_COOLDOWN;
+  state.bombCd = rule().bombCd || BOMB_COOLDOWN;
   let got = 0;
   for (const e of state.enemies) {
     if (e.dead || Math.hypot(e.x - x, e.y - y) > BOMB_RADIUS) continue;
@@ -1893,7 +2132,7 @@ function throwBomb(x, y) {
 function explode(p) {
   Sound.play("boom");
   for (const e of state.enemies) {
-    if (!e.def.flying && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) hurt(e, p.dmg);
+    if (!e.def.flying && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) hurt(e, p.dmg, false, p.from);
   }
   state.effects.push({ kind: "ring", x: p.tx, y: p.ty, r: p.splash, color: p.type.projColor, life: 0.35, max: 0.35 });
 }
@@ -1902,6 +2141,12 @@ function explode(p) {
 function update(dt) {
   if (state.over) return;
   state.bombCd = Math.max(0, state.bombCd - dt);
+  state.slowAllLeft = Math.max(0, state.slowAllLeft - dt);
+  state.cheerLeft = Math.max(0, state.cheerLeft - dt);
+  for (const t of state.towers) {
+    t.skillCd = Math.max(0, (t.skillCd || 0) - dt);
+    t.skillLeft = Math.max(0, (t.skillLeft || 0) - dt);
+  }
 
   if (state.waveActive) {
     state.waveTime += dt;
@@ -1920,6 +2165,7 @@ function update(dt) {
       }
     }
   }
+  if (state.cheerLeft > 0) for (const t of state.towers) t.buff *= SKILLS.persian.cheerAll; // 페르시안 기술 '응원가'
   for (const e of state.enemies) {
     e.slowMul = 1;
     if (e.def.flying) continue;
@@ -1928,6 +2174,7 @@ function update(dt) {
         e.slowMul = Math.min(e.slowMul, 1 - stat(n, "slow"));
       }
     }
+    if (state.slowAllLeft > 0) e.slowMul = Math.min(e.slowMul, 1 - SKILLS.chubby.slowAll); // 뚱냥 기술 '대왕 코골이'
   }
 
   // 적 이동
@@ -1946,7 +2193,7 @@ function update(dt) {
     }
     e.hidden = !!e.def.ghost && e.age % 3 > 1.8;
     const path = e.path, last = path.length - 1;
-    let move = e.def.speed * e.slowMul * dt;
+    let move = e.def.speed * e.slowMul * dt * (rule().speed || 1);
     if (e.frozen > 0) { e.frozen -= dt; move = 0; } // 꽁꽁 얼어 멈춤
     while (move > 0 && e.seg < last) {
       const tgt = path[e.seg + 1];
@@ -1978,7 +2225,7 @@ function update(dt) {
       // 뚱냥 코골이 파동: 범위 안 모든 적에게 피해
       const hit = state.enemies.filter((e) => !e.dead && !e.def.flying && Math.hypot(e.x - t.x, e.y - t.y) <= stat(t, "range"));
       if (hit.length) {
-        for (const e of hit) hurt(e, stat(t, "damage") * t.buff);
+        for (const e of hit) hurt(e, stat(t, "damage") * t.buff, false, t);
         Sound.play("snore");
         state.effects.push({ kind: "ring", x: t.x, y: t.y, r: stat(t, "range"), color: t.type.projColor, life: 0.5, max: 0.5 });
         t.cd = stat(t, "cooldown");
@@ -1997,13 +2244,14 @@ function update(dt) {
       // 레이저냥: 가장 앞선 적을 길 뒤쪽으로 끌어당김 (보스는 조금만)
       const pull = stat(t, "pull") * (best.def.boss ? 0.3 : 1);
       if (!best.def.flying) setProgress(best, best.dist - pull);
-      hurt(best, stat(t, "damage") * t.buff);
+      hurt(best, stat(t, "damage") * t.buff, false, t);
       state.effects.push({ kind: "beam", x: t.x, y: t.y - 8, tx: best.x, ty: best.y, life: 0.45, max: 0.45 });
       Sound.play("laser");
     } else {
-      for (const e of targets.slice(0, branchMods(t).multi || t.type.multi || 1)) fire(t, e);
+      const multi = (branchMods(t).multi || t.type.multi || 1) + (activeSkill(t).multiAdd || 0);
+      for (const e of targets.slice(0, multi)) fire(t, e);
     }
-    t.cd = stat(t, "cooldown");
+    t.cd = stat(t, "cooldown") / (activeSkill(t).rate || 1);
     t.since = 0;
     if (best.x !== t.x) t.facing = best.x > t.x ? 1 : -1;
   }
@@ -2034,7 +2282,7 @@ function update(dt) {
     p.dirX = dx / d; p.dirY = dy / d;
     if (d <= step) {
       p.done = true;
-      hurt(e, p.dmg, true);
+      hurt(e, p.dmg, true, p.from);
       if (p.freeze) freezeAround(e, p);
     } else {
       p.x += p.dirX * step;
@@ -2154,7 +2402,7 @@ function draw() {
   drawEmoji("🕳️", TILE / 2, PATH_PX[0].y, 30);
   drawTunaCan(ctx, PATH_PX[PATH_PX.length - 1].x, PATH_PX[PATH_PX.length - 1].y, 36);
 
-  const xmas = MAPS[mapIndex].tier === "xmas"; // 크리스마스 맵: 고양이들이 산타 모자를 씀
+  const xmas = MAPS[mapIndex].tier === "xmas"; // 크리스마스 맵: 꾸미기를 안 한 고양이는 산타 모자
 
   // 뚱냥·페르시안 오라
   for (const t of state.towers) {
@@ -2185,7 +2433,8 @@ function draw() {
       const ok = canPlace(h.c, h.r) && (m || state.churu >= catCost(state.selected));
       drawRange(x, y, stat({ type, level }, "range"), ok ? "rgba(255,255,255,0.3)" : "rgba(255,80,80,0.25)");
       ctx.globalAlpha = 0.55;
-      drawCat(ctx, x, y, catSize(level), type.look, { ...idlePose(type), level, hat: xmas });
+      const key = m ? m.typeKey : state.selected;
+      drawCat(ctx, x, y, catSize(level), type.look, { ...idlePose(type), level, outfit: outfitOf(key) || (xmas ? "santa" : null) });
       ctx.globalAlpha = 1;
     }
   }
@@ -2209,7 +2458,7 @@ function draw() {
       ctx.setLineDash([]);
       ctx.globalAlpha = 0.4;
     }
-    drawCat(ctx, t.x, t.y, catSize(t.level), t.type.look, { ...catPose(t), level: t.level, hat: xmas });
+    drawCat(ctx, t.x, t.y, catSize(t.level), t.type.look, { ...catPose(t), level: t.level, outfit: outfitOf(t.typeKey) || (xmas ? "santa" : null) });
     drawCatExtras(t);
     ctx.globalAlpha = 1;
   }
@@ -2728,6 +2977,19 @@ function drawCatExtras(t) {
   }
   ctx.globalAlpha = base;
 
+  // 기술을 쓰는 중: 발밑에 금빛 고리가 빛남 / 웨이브 중 기술을 쓸 수 있으면 오른쪽 위에 ✨
+  if (t.skillLeft > 0) {
+    ctx.strokeStyle = `rgba(255, 200, 40, ${0.5 + 0.4 * Math.sin(animTime * 12)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(t.x, t.y + 15, 20, 7, 0, 0, TAU); ctx.stroke();
+  } else if (state.waveActive && canUseSkill(t)) {
+    ctx.globalAlpha = base * (0.6 + 0.4 * Math.sin(animTime * 4 + t.phase));
+    ctx.fillStyle = "#f5b700";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText("✨", t.x + 15, t.y - 20);
+    ctx.globalAlpha = base;
+  }
+
   // 강화할 츄르가 모이면 머리 왼쪽 위에 초록 ⬆ 표시 (상점에서 살 수 있는 고양이가 밝아지는 것처럼)
   if (!state.over && t.level < MAX_LEVEL && state.churu >= upgradeCost(t) && t !== state.moving) {
     const ax = t.x - 15, ay = t.y - 21 + Math.sin(animTime * 5 + t.phase) * 2;
@@ -2757,13 +3019,98 @@ function catSize(level) {
   return 36 + (level - 1) * 2; // 강화할수록 조금씩 커짐
 }
 
+// ===== 꾸미기 =====
+// 별·뱃지를 모으면 열림. 고양이 종류마다 하나씩 씌울 수 있음 (hat: 모자라서 페르시안 왕관 대신 씀)
+const OUTFITS = {
+  santa: { icon: "🎅", name: "산타 모자", hat: true, need: "처음부터", ok: () => true },
+  ribbon: { icon: "🎀", name: "리본", need: "별 5개", ok: () => starCount() >= 5 },
+  flower: { icon: "🌸", name: "꽃 핀", need: "🌼 정원 정복 뱃지", ok: () => !!badges.easy_all },
+  glasses: { icon: "😎", name: "선글라스", need: "별 15개", ok: () => starCount() >= 15 },
+  wizard: { icon: "🧙", name: "마법사 모자", hat: true, need: "뱃지 8개", ok: () => Object.keys(badges).length >= 8 },
+  crown: { icon: "👑", name: "황금 왕관", hat: true, need: "별 30개", ok: () => starCount() >= 30 },
+};
+let outfits = (() => {
+  try { return JSON.parse(localStorage.getItem("nyang-outfits")) || {}; } catch (e) { return {}; }
+})();
+function starCount() {
+  let n = 0;
+  for (let i = 0; i < STAGE_COUNT; i++) n += stars[i] || 0;
+  return n;
+}
+function outfitOf(key) {
+  const o = outfits[key];
+  return o && OUTFITS[o] && OUTFITS[o].ok() ? o : null;
+}
+
+// 40px 고양이 좌표 (머리 가운데 (0,-4), 머리 꼭대기 y≈-15.5, 눈 x=-4·6 y=-4)
+function drawOutfit(g, id) {
+  g.lineWidth = 1.2;
+  if (id === "santa") {
+    g.fillStyle = "#e23b3b";
+    g.strokeStyle = "#a61e1e";
+    g.beginPath();
+    g.moveTo(-9, -12.5); g.quadraticCurveTo(-3, -27, 10, -25);
+    g.quadraticCurveTo(5, -20, 9, -12.5); g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = "#ffffff";
+    g.strokeStyle = "#d5d9e0";
+    g.beginPath(); g.arc(10.5, -25, 2.8, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, -12.5, 10.5, 3, 0, 0, TAU); g.fill(); g.stroke();
+  } else if (id === "ribbon") {
+    g.fillStyle = "#ff6fa5";
+    g.strokeStyle = "#c2407a";
+    for (const sx of [-1, 1]) {
+      g.beginPath(); g.moveTo(8, -14); g.lineTo(8 + sx * 6, -18); g.lineTo(8 + sx * 6, -10); g.closePath(); g.fill(); g.stroke();
+    }
+    g.beginPath(); g.arc(8, -14, 1.8, 0, TAU); g.fill(); g.stroke();
+  } else if (id === "flower") {
+    for (let k = 0; k < 5; k++) {
+      const a = (k * TAU) / 5;
+      g.fillStyle = "#ffb3c7";
+      g.beginPath(); g.arc(-8 + Math.cos(a) * 2.6, -13 + Math.sin(a) * 2.6, 2.1, 0, TAU); g.fill();
+    }
+    g.fillStyle = "#ffd34d";
+    g.beginPath(); g.arc(-8, -13, 1.5, 0, TAU); g.fill();
+  } else if (id === "glasses") {
+    g.fillStyle = "#1e1e28";
+    g.strokeStyle = "#1e1e28";
+    for (const ex of [-4, 6]) {
+      g.beginPath();
+      if (g.roundRect) g.roundRect(ex - 3.6, -6.8, 7.2, 5.2, 1.8); else g.rect(ex - 3.6, -6.8, 7.2, 5.2);
+      g.fill();
+    }
+    g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(-0.4, -5.2); g.lineTo(2.4, -5.2); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.6)";
+    for (const ex of [-4, 6]) { g.beginPath(); g.arc(ex - 1.4, -5.4, 0.9, 0, TAU); g.fill(); }
+  } else if (id === "wizard") {
+    g.fillStyle = "#6a4fd8";
+    g.strokeStyle = "#3f2c96";
+    g.beginPath(); g.moveTo(-8, -13); g.lineTo(2, -32); g.lineTo(8, -13); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, -13, 12, 3, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#ffd34d";
+    for (const [sx, sy] of [[0, -20], [3, -25.5], [-3, -16]]) { g.beginPath(); g.arc(sx, sy, 1.1, 0, TAU); g.fill(); }
+  } else if (id === "crown") {
+    g.fillStyle = "#ffd34d";
+    g.strokeStyle = "#b8860b";
+    g.beginPath();
+    g.moveTo(-9, -12.5); g.lineTo(-10, -22); g.lineTo(-4.5, -17); g.lineTo(0, -24);
+    g.lineTo(4.5, -17); g.lineTo(10, -22); g.lineTo(9, -12.5); g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = "#e5484d";
+    g.beginPath(); g.arc(0, -15.5, 1.8, 0, TAU); g.fill();
+    g.fillStyle = "#4aa3e6";
+    for (const dx of [-5.5, 5.5]) { g.beginPath(); g.arc(dx, -14.8, 1.3, 0, TAU); g.fill(); }
+  }
+}
+
 // 동글동글한 고양이. 40px 기준 좌표로 그린 뒤 size에 맞게 키움. facing=1이면 오른쪽을 봄.
 // pose: lift(뜀) squash(납작/길쭉) tilt(기울기) paw(앞발 펀치) armsUp(앞발 들기) eyes(open/blink/sleepy)
 //       level(2: 방울 목걸이, 3: 방울 목걸이 + 망토)
 function drawCat(g, x, y, size, look, pose = {}) {
   const {
     facing = 1, lift = 0, eyes = "open", tailWag = 0,
-    paw = 0, armsUp = 0, squash = 1, tilt = 0, level = 1, hat = false,
+    paw = 0, armsUp = 0, squash = 1, tilt = 0, level = 1, outfit = null,
   } = pose;
   const s = size / 40;
   const bw = look.chub ? 14 : 11;     // 몸통 가로 반지름
@@ -2852,20 +3199,9 @@ function drawCat(g, x, y, size, look, pose = {}) {
     }
   }
 
-  // 산타 모자 (크리스마스 맵). 쓰면 페르시안 왕관 대신
-  if (hat) {
-    g.fillStyle = "#e23b3b";
-    g.strokeStyle = "#a61e1e";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(-9, -12.5); g.quadraticCurveTo(-3, -27, 10, -25);
-    g.quadraticCurveTo(5, -20, 9, -12.5); g.closePath();
-    g.fill(); g.stroke();
-    g.fillStyle = "#ffffff";
-    g.strokeStyle = "#d5d9e0";
-    g.beginPath(); g.arc(10.5, -25, 2.8, 0, TAU); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(0, -12.5, 10.5, 3, 0, 0, TAU); g.fill(); g.stroke();
-  } else if (look.crown) {
+  // 꾸미기 (모자 종류를 쓰면 페르시안 왕관 대신)
+  if (outfit && outfit !== "glasses") drawOutfit(g, outfit);
+  if (look.crown && !(outfit && OUTFITS[outfit].hat)) {
     g.fillStyle = "#ffd34d";
     g.strokeStyle = "#c9962b";
     g.lineWidth = 1.2;
@@ -2926,6 +3262,8 @@ function drawCat(g, x, y, size, look, pose = {}) {
     g.beginPath(); g.moveTo(side * 10 + 1, 3); g.lineTo(side * 16 + 1, 4); g.stroke();
   }
   g.restore();
+
+  if (outfit === "glasses") drawOutfit(g, outfit); // 선글라스는 눈 위에
 
   // Lv.2+ 빨간 목걸이와 금방울
   if (level >= 2) {
@@ -3022,6 +3360,7 @@ function updateHUD() {
     const price = catCost(key);
     setText(btn.querySelector(".price"), price);
     btn.classList.toggle("poor", state.churu < price);
+    btn.classList.toggle("banned", !!rule().cats && !rule().cats.includes(key)); // 오늘의 도전에서 못 쓰는 고양이
   }
   updateCatInfo();
 }
@@ -3110,6 +3449,13 @@ function updateCatInfo() {
     setHTML(upgradeBtn, `${poor ? "츄르 부족" : "⬆ 강화"} ${churuImg}${cost}`);
     upgradeBtn.disabled = state.over || poor;
   }
+  const sk = SKILLS[t.typeKey];
+  skillBtn.disabled = !canUseSkill(t);
+  skillBtn.classList.toggle("active", t.skillLeft > 0);
+  setHTML(skillBtn, t.level < 2 ? `✨ ${sk.name} <small>Lv.2부터 · ${sk.desc}</small>`
+    : t.skillLeft > 0 ? `✨ ${sk.name} 중! <small>${Math.ceil(t.skillLeft)}초</small>`
+    : t.skillCd > 0 ? `✨ ${sk.name} <small>${Math.ceil(t.skillCd)}초 뒤에 다시</small>`
+    : `✨ ${sk.name}! <small>${sk.desc}</small>`);
   setText(moveBtn, state.moving === t ? "빈 칸을 누르세요" : "↔ 옮기기");
   const armed = sellArm && sellArm.t === t && animTime < sellArm.until;
   if (!armed) sellArm = null;
@@ -3153,6 +3499,8 @@ function placeCatInfo(t) {
 }
 
 upgradeBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); upgradeTower(state.inspect); });
+const skillBtn = document.getElementById("skillBtn");
+skillBtn.addEventListener("click", (ev) => { ev.currentTarget.blur(); useSkill(state.inspect); });
 const branchRow = document.getElementById("branchRow");
 const branchA = document.getElementById("branchA");
 const branchB = document.getElementById("branchB");
@@ -3220,12 +3568,12 @@ const nextStageBtn = document.getElementById("nextStageBtn");
 const PREVIEW_SCALE = 0.25;
 // 크리스마스 스테이지를 맨 위에 보여 줌 (mapChoices는 MAPS 번호 순서 그대로)
 const mapChoices = [];
-const mapOrder = [...XMAS_MAPS, ...MAPS.map((m, i) => i).filter((i) => !MAPS[i].special)];
+const mapOrder = [DAILY_INDEX, ...XMAS_MAPS, ...MAPS.map((m, i) => i).filter((i) => !MAPS[i].special)];
 mapOrder.forEach((i) => {
   const map = MAPS[i];
   if (map.num === 1) {
     mapList.insertAdjacentHTML("beforeend",
-      `<h3>${map.emoji} ${map.level}${map.special ? ' <small>언제든 할 수 있어요</small>' : ""}</h3>`);
+      `<h3>${map.emoji} ${map.level}${map.daily ? ` <small>매일 바뀌어요 · ${map.rule.text}</small>` : map.special ? ' <small>언제든 할 수 있어요</small>' : ""}</h3>`);
   }
   const btn = document.createElement("button");
   btn.className = "map-choice";
@@ -3259,6 +3607,7 @@ function openMapPicker() {
     b.classList.toggle("locked", locked);
     const s = stars[i] || (i <= cleared ? 1 : 0); // 별 기록이 생기기 전에 깬 스테이지는 1개로
     let label = locked ? `🔒 ${MAPS[i].num}` : s ? `${MAPS[i].num} ${starText(s)}` : `▶ ${MAPS[i].num}`;
+    if (MAPS[i].daily) { const d = dailyRecord(); label = d ? `오늘 ${starText(d.stars)}` : "▶ 오늘의 도전"; }
     if (MAPS[i].endless) label = locked ? "🔒 어려움 5를 깨면 열려요" : `최고 ${Number(localStorage.getItem("nyang-endless-best")) || 0}웨이브`;
     setText(b.querySelector(".stage-label"), label);
   });
@@ -3323,6 +3672,7 @@ const BADGES = [
   { id: "all_stars", icon: "🌟", name: "별 수집가", desc: `스테이지 별 ${STAGE_COUNT * 3}개 모두 모으기` },
   { id: "endless20", icon: "♾️", name: "끝없는 냥이", desc: "무한 모드에서 20웨이브 버티기" },
   { id: "xmas", icon: "🎄", name: "메리 크리스마스", desc: "크리스마스 스테이지 3개 모두 깨기" },
+  { id: "daily", icon: "📅", name: "오늘의 도전자", desc: "오늘의 도전 깨기" },
 ];
 let badges = (() => {
   try { return JSON.parse(localStorage.getItem("nyang-badges")) || {}; } catch (e) { return {}; }
@@ -3380,6 +3730,150 @@ document.getElementById("badgeBtn").addEventListener("click", openBadges);
 document.getElementById("badgeCloseBtn").addEventListener("click", () => badgeOverlay.classList.add("hidden"));
 badgeOverlay.addEventListener("click", (ev) => { if (ev.target === badgeOverlay) badgeOverlay.classList.add("hidden"); });
 
+// 팝업 공통: 닫기 버튼과 바깥 누르기로 닫힘
+function setupOverlay(id, closeId) {
+  const el = document.getElementById(id);
+  document.getElementById(closeId).addEventListener("click", () => el.classList.add("hidden"));
+  el.addEventListener("click", (ev) => { if (ev.target === el) el.classList.add("hidden"); });
+  return el;
+}
+
+// ===== 꾸미기 화면 =====
+// 상점 아이콘·시작 화면 고양이도 꾸민 모습으로 다시 그림
+function refreshCatIcons() {
+  for (const [key, t] of Object.entries(TOWER_TYPES)) {
+    const icon = shopButtons[key].querySelector("canvas"), g = icon.getContext("2d");
+    g.clearRect(0, 0, 44, 44);
+    drawCat(g, 22, 22, 38, t.look, { ...idlePose(t), outfit: outfitOf(key) });
+  }
+  const c = document.getElementById("startCats"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  const keys = Object.keys(TOWER_TYPES);
+  keys.forEach((k, i) => {
+    const x = 50 + i * ((c.width - 100) / (keys.length - 1));
+    drawCat(g, x, 100 + (i % 2 ? 12 : -6), 76, TOWER_TYPES[k].look, { ...idlePose(TOWER_TYPES[k]), outfit: outfitOf(k) });
+  });
+}
+const outfitOverlay = setupOverlay("outfitOverlay", "outfitCloseBtn");
+let outfitCat = "cheese";
+function renderOutfits() {
+  setHTML(document.getElementById("outfitCats"), Object.entries(TOWER_TYPES).map(([k, t]) =>
+    `<button class="outfit-cat${k === outfitCat ? " on" : ""}" data-cat="${k}">${t.name}${outfitOf(k) ? " " + OUTFITS[outfitOf(k)].icon : ""}</button>`).join(""));
+  const c = document.getElementById("outfitPreview"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  drawCat(g, c.width / 2, c.height / 2 + 8, 110, TOWER_TYPES[outfitCat].look, { level: 1, outfit: outfitOf(outfitCat) });
+  const cur = outfitOf(outfitCat);
+  setHTML(document.getElementById("outfitItems"),
+    `<button class="outfit-item${!cur ? " on" : ""}" data-item="">🚫<small>안 꾸미기</small></button>` +
+    Object.entries(OUTFITS).map(([id, o]) => o.ok()
+      ? `<button class="outfit-item${cur === id ? " on" : ""}" data-item="${id}">${o.icon}<small>${o.name}</small></button>`
+      : `<button class="outfit-item locked" disabled>🔒<small>${o.name}<br>${o.need}</small></button>`).join(""));
+}
+document.getElementById("outfitCats").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-cat]");
+  if (b) { outfitCat = b.dataset.cat; renderOutfits(); }
+});
+document.getElementById("outfitItems").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-item]");
+  if (!b) return;
+  if (b.dataset.item) outfits[outfitCat] = b.dataset.item; else delete outfits[outfitCat];
+  localStorage.setItem("nyang-outfits", JSON.stringify(outfits));
+  Sound.play("meow", outfitCat);
+  renderOutfits();
+  refreshCatIcons();
+});
+document.getElementById("outfitBtn").addEventListener("click", () => { renderOutfits(); outfitOverlay.classList.remove("hidden"); });
+
+// ===== 도감: 고양이 8종과 적. 아직 못 만난 적은 ??? =====
+// 지지 소개는 실제 고양이 이야기로 바꿔 써도 됨
+const CAT_STORIES = {
+  cheese: "햇볕을 좋아하는 개구쟁이. 털뭉치를 쉬지 않고 던져요.",
+  black: "밤에도 잘 보는 눈으로 멀리 있는 적을 콕! 숨는 쥐도 놓치지 않아요.",
+  calico: "실뭉치 놀이 대장. 한 번 던지면 여러 마리가 와르르.",
+  chubby: "하루 20시간 낮잠. 코 고는 소리에 적들이 느려져요.",
+  persian: "우아한 응원 담당. 곁에 있으면 친구들이 힘이 나요.",
+  ice: "차가운 발끝으로 콕 찌르면 적이 꽁꽁!",
+  laser: "빨간 점만 보면 못 참아요. 그 점으로 적을 뒤로 끌어당겨요.",
+  jiji: "사진 속 진짜 고양이를 보고 그린 턱시도 냥이. 하얀 ㅅ자 얼굴 무늬와 연두빛 눈이 매력이에요.",
+};
+// ENEMY_TIPS(아래 안내 말풍선 부분)를 쓰므로 함수로 (도감을 열 때 만듦)
+const enemyInfo = () => ({
+  mouse: "🐭 생쥐: 참치캔을 노리는 평범한 쥐",
+  minion: "🐭 부하 쥐: 쥐 대왕이 불러낸 작은 쥐. 츄르를 1개만 줘요",
+  ...ENEMY_TIPS,
+});
+const dexOverlay = setupOverlay("dexOverlay", "dexCloseBtn");
+function renderDex() {
+  const cats = Object.entries(TOWER_TYPES).map(([k, t]) => {
+    const br = BRANCHES[k], sk = SKILLS[k];
+    return `<div class="dex-card"><canvas data-dex="${k}" width="120" height="120"></canvas><div>` +
+      `<b>${t.name}</b> <span class="dex-cost">${churuImg}${t.cost}</span>${t.antiAir ? ' <span class="air">공중 OK</span>' : ""}` +
+      `<p>${t.desc}</p><p class="dex-skill">✨ ${sk.name} (Lv.2부터): ${sk.desc}</p>` +
+      `<p class="dex-branch">Lv.3: ① ${br.a.name} — ${br.a.desc} / ② ${br.b.name} — ${br.b.desc}</p>` +
+      `<p class="dex-story">${CAT_STORIES[k]}</p></div></div>`;
+  }).join("");
+  const ENEMY_INFO = enemyInfo();
+  const enemies = Object.entries(ENEMY_INFO).map(([k, text]) => seenEnemies.has(k)
+    ? `<div class="dex-enemy">${text}</div>` : `<div class="dex-enemy unknown">❓ ??? (아직 못 만났어요)</div>`).join("");
+  const n = Object.keys(ENEMY_INFO).filter((k) => seenEnemies.has(k)).length;
+  setHTML(document.getElementById("dexList"), `<h3>🐱 고양이</h3>${cats}<h3>🐭 적 (${n} / ${Object.keys(ENEMY_INFO).length})</h3>${enemies}`);
+  document.querySelectorAll("[data-dex]").forEach((c) => {
+    const k = c.dataset.dex, g = c.getContext("2d");
+    g.clearRect(0, 0, 120, 120);
+    drawCat(g, 60, 62, 96, TOWER_TYPES[k].look, { ...idlePose(TOWER_TYPES[k]), outfit: outfitOf(k) });
+  });
+}
+document.getElementById("dexBtn").addEventListener("click", () => { renderDex(); dexOverlay.classList.remove("hidden"); });
+
+// ===== 기록 백업 코드 =====
+// nyang-로 시작하는 저장값을 모두 묶어 글자 코드로 → 다른 기기에서 붙여 넣으면 그대로 옮겨짐
+const backupOverlay = setupOverlay("backupOverlay", "backupCloseBtn");
+const backupText = document.getElementById("backupText");
+const backupMsg = document.getElementById("backupMsg");
+function makeBackup() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith("nyang-")) data[k.slice(6)] = localStorage.getItem(k);
+  }
+  return "NYANG1:" + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function loadBackup(code) {
+  const m = /NYANG1:([A-Za-z0-9+/=]+)/.exec(code.replace(/\s/g, ""));
+  if (!m) throw new Error("bad");
+  const data = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  if (typeof data !== "object" || !data) throw new Error("bad");
+  return data;
+}
+document.getElementById("backupBtn").addEventListener("click", () => {
+  backupText.value = "";
+  setText(backupMsg, "");
+  backupOverlay.classList.remove("hidden");
+});
+document.getElementById("backupMakeBtn").addEventListener("click", async () => {
+  saveGame();
+  backupText.value = makeBackup();
+  try {
+    await navigator.clipboard.writeText(backupText.value);
+    setText(backupMsg, "✅ 코드를 만들고 복사했어요. 메모나 메시지에 붙여 넣어 보관하세요.");
+  } catch (e) {
+    backupText.select();
+    setText(backupMsg, "✅ 코드를 만들었어요. 위 글자를 길게 눌러 복사해 보관하세요.");
+  }
+});
+document.getElementById("backupLoadBtn").addEventListener("click", () => {
+  let data;
+  try { data = loadBackup(backupText.value); } catch (e) {
+    setText(backupMsg, "❌ 코드가 올바르지 않아요. NYANG1: 로 시작하는 코드 전체를 붙여 넣어 주세요.");
+    return;
+  }
+  if (!confirm("이 기기의 기록을 백업 코드의 기록으로 바꿀까요? 지금 기록은 사라져요.")) return;
+  state.over = true; // 새로고침 직전에 지금 게임이 다시 저장되지 않게
+  for (const k of Object.keys(localStorage)) if (k.startsWith("nyang-")) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(data)) localStorage.setItem("nyang-" + k, String(v));
+  location.reload();
+});
+
 // ===== 처음 하는 사람을 위한 안내 말풍선 =====
 // 순서대로 한 단계씩 보여 주고, 해야 할 버튼을 반짝이게 함. 해내면 다음 단계로
 // 이미 스테이지를 깬 적이 있으면 건너뜀. ✕를 누르면 안내를 끔 (하는 법 팝업에서 다시 켤 수 있음)
@@ -3426,10 +3920,10 @@ function showCatTip(key) {
 }
 
 function enemyTipFor(type) {
-  if (!ENEMY_TIPS[type] || seenEnemies.has(type)) return;
+  if (seenEnemies.has(type)) return;
   seenEnemies.add(type);
   localStorage.setItem("nyang-seen", [...seenEnemies].join(","));
-  if (!tipsOff) enemyTip = { text: ENEMY_TIPS[type], until: animTime + 5 };
+  if (!tipsOff && ENEMY_TIPS[type]) enemyTip = { text: ENEMY_TIPS[type], until: animTime + 5 };
 }
 function updateTips() {
   let text = null, glow = null;
@@ -3581,6 +4075,7 @@ window.addEventListener("keydown", (ev) => {
   if (ev.code === "Space") { ev.preventDefault(); startWave(); }
   if (ev.code === "Escape") cancelSelection();
   if (ev.code === "KeyU") upgradeTower(state.inspect);
+  if (ev.code === "KeyS") useSkill(state.inspect);
   if (ev.code === "KeyM" && state.inspect) state.moving = state.moving ? null : state.inspect;
   if (ev.code === "KeyP") togglePause();
   if (ev.code === "KeyB") toggleBomb();
@@ -3603,13 +4098,7 @@ function loop(now) {
 
 // 시작 화면: 고양이들 그림 + 선물 메시지
 (function setupStartScreen() {
-  const c = document.getElementById("startCats");
-  const g = c.getContext("2d");
-  const keys = Object.keys(TOWER_TYPES);
-  keys.forEach((k, i) => {
-    const x = 50 + i * ((c.width - 100) / (keys.length - 1));
-    drawCat(g, x, 100 + (i % 2 ? 12 : -6), 76, TOWER_TYPES[k].look, idlePose(TOWER_TYPES[k]));
-  });
+  refreshCatIcons();
   if (GIFT.to) {
     const el = document.getElementById("giftTo");
     el.textContent = `💝 ${GIFT.to}에게`;
