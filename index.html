@@ -392,6 +392,8 @@ kbd {
 #giftTo.hidden, #giftMessage.hidden { display: none; }
 .overlay .box #playBtn { font-size: 20px; padding: 14px; }
 #newGameBtn.hidden { display: none; }
+.start-more { margin-top: 10px; }
+.overlay .box.start .start-more button { margin-top: 0; padding: 8px 2px; font-size: 14px; background: #efe3d1; color: #6b5a48; }
 
 /* 난이도 고르기: 편하게 / 도전 */
 .mode-row { display: flex; gap: 8px; margin: 4px 0 2px; }
@@ -612,6 +614,13 @@ kbd {
       </div>
       <button id="playBtn">시작하기 ▶</button>
       <button id="newGameBtn" class="secondary hidden">이 스테이지 처음부터</button>
+      <!-- 스테이지 고르기 아래 버튼과 같은 일: 누르면 그쪽 버튼을 대신 누름 -->
+      <div class="more-row start-more">
+        <button data-same="badgeBtn">🏅 뱃지</button>
+        <button data-same="outfitBtn">👗 꾸미기</button>
+        <button data-same="dexBtn">📖 도감</button>
+        <button data-same="backupBtn">💾 백업</button>
+      </div>
     </div>
   </div>
 
@@ -624,7 +633,7 @@ kbd {
         <li>강화할 츄르가 모인 고양이는 머리 위에 초록 ⬆ 표시가 떠요.</li>
         <li>✨ Lv.2가 된 고양이는 정보 카드에서 기술을 쓸 수 있어요. (예: 지지 '우다다') 쓰고 나면 30초 기다려야 해요.</li>
         <li>📅 오늘의 도전은 날마다 길과 특별 규칙이 바뀌어요.</li>
-        <li>🗺️ 스테이지 고르기 아래에서 👗 꾸미기, 📖 도감, 💾 기록 백업을 할 수 있어요.</li>
+        <li>시작 화면이나 🗺️ 스테이지 고르기 아래에서 🏅 뱃지, 👗 꾸미기, 📖 도감, 💾 기록 백업을 할 수 있어요.</li>
         <li>Lv.2에서 Lv.3으로 강화할 때는 두 갈래 중 하나를 골라요. (예: 치즈냥 → 연사냥 / 묵직냥)</li>
         <li>💣 츄르 폭탄을 누르고 맵을 누르면 그 자리 적들에게 큰 피해! 30초마다 쓸 수 있어요.</li>
         <li>🛡️ 방패 쥐는 털뭉치·발톱에 덜 아파요. 삼색냥 폭발·뚱냥 파동·레이저는 그대로예요.</li>
@@ -4129,6 +4138,10 @@ function loop(now) {
     ev.currentTarget.blur();
     startOverlay.classList.add("hidden");
   });
+  document.querySelectorAll("[data-same]").forEach((b) => b.addEventListener("click", (ev) => {
+    ev.currentTarget.blur();
+    document.getElementById(b.dataset.same).click();
+  }));
   newGameBtn.addEventListener("click", (ev) => {
     ev.currentTarget.blur();
     resetGame();
