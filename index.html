@@ -4212,6 +4212,20 @@ function loop(now) {
 // 오프라인 실행: 한 번 인터넷으로 열면 그다음부터는 인터넷 없이도 열림
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => { /* 지원 안 하는 환경은 그냥 온라인으로 */ });
+  // 홈 화면 앱은 꺼도 잠들어 있다가 그대로 깨어나는 일이 많음 → 다시 볼 때마다 새 버전이 있는지 확인
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
+  });
+  // 새 버전이 설치되면: 시작 화면이면 바로 새로 열고, 게임 중이면 알림만 (하던 판을 끊지 않게)
+  const hadWorker = !!navigator.serviceWorker.controller; // 처음 설치될 때는 새로 열 필요 없음
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadWorker) return;
+    if (!document.getElementById("startOverlay").classList.contains("hidden")) location.reload();
+    else {
+      toastQueue.push("🆕 새 버전이 나왔어요! 앱을 다시 열면 바뀌어요");
+      if (toastQueue.length === 1) showNextToast();
+    }
+  });
 }
 
 requestAnimationFrame(loop);
